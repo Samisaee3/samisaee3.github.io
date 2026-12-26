@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Copy, Download, Plus, Trash2 } from "lucide-react";
 import { jordanCalendar } from "@paperbid/engine/market";
-import { BusinessNav } from "@/components/shell/home-dashboard";
+import { LearnShell } from "@/components/learning/shell";
 import { useLocalString, writeLocal } from "@/components/learn/shared";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
@@ -60,12 +60,11 @@ export function Planner() {
     );
   };
   return (
-    <main className="ps-surface flex-1">
-      <div className="mx-auto grid w-full max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-16 pt-6 sm:px-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <BusinessNav active="/planner" />
-        <div className="min-w-0" lang="ar" dir="rtl">
+    <LearnShell wide>
+      <>
+        <div className="min-w-0">
           <header className="mb-5 max-w-[65ch]">
-            <h1 className="text-2xl font-semibold">مخطط المحتوى</h1>
+            <h1 className="text-3xl font-bold">مخطط المحتوى</h1>
             <p className="mt-2 leading-relaxed text-ps-ink-2">خطّط منشورات حساباتك، ويفحص المخطط حدود كل شبكة. لا يربط أي حساب ولا ينشر شيئاً: انسخ النص أو صدّر الجدول. الخطة محفوظة في هذا المتصفح فقط.</p>
           </header>
           <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -148,8 +147,8 @@ export function Planner() {
             />
           )}
         </div>
-      </div>
-    </main>
+      </>
+    </LearnShell>
   );
 }
 

@@ -177,7 +177,7 @@ export function ReportEditorRoute() {
 // ---- finish the export ----
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 // Matches the address of an id page and rewrites its id to "_".
-const MAP = String.raw`(function(p){return p.replace(/^(\/meta\/(?:instant_forms|adsmanager\/reporting|experiments|events_manager\/datasets|commerce\/catalogs)\/)([^\/.]+)(?=[\/.]|$)/,function(m,a,id){return id==="new"?m:a+"_"})})`;
+const MAP = String.raw`(function(p){return p.replace(/^(\/meta\/(?:instant_forms|adsmanager\/reporting|experiments|events_manager\/datasets|commerce\/catalogs)\/)([^\/.]+)(?=[\/.]|$)/,function(m,a,id){return id==="new"||id==="__next"?m:a+"_"})})`;
 const BOOT = `(function(){var map=${MAP},q=new URLSearchParams(location.search),to=q.get("__at");if(to&&to.charAt(0)==="/"&&to.charAt(1)!=="/")history.replaceState(null,"",to);var f=window.fetch;window.fetch=function(i,o){try{var u=new URL(typeof i==="string"||i instanceof URL?i:i.url,location.href);if(u.origin===location.origin){var p=map(u.pathname);if(p!==u.pathname){u.pathname=p;i=typeof i==="string"||i instanceof URL?u.href:new Request(u.href,i)}}}catch(e){}return f.call(this,i,o)};if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})})();`;
 const NOT_FOUND = `(function(){var map=${MAP},p=location.pathname.replace(/\\/$/,""),m=map(p);if(m!==p)location.replace(m+"?__at="+encodeURIComponent(p+location.search+location.hash))})();`;
 const hash = (s) => `'sha256-${createHash("sha256").update(s).digest("base64")}'`;

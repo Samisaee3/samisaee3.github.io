@@ -24,7 +24,7 @@ describe("lessons", () => {
 
   it("only point at labels that are in the interface or the platform specs", () => {
     const spec = ["google", "meta"].flatMap((p) => files(join(root, "../../../packages/engine/src", p, "spec")));
-    const code = [...["google", "meta", "shell"].flatMap((d) => files(join(root, "components", d))), ...spec].map((f) => readFileSync(f, "utf8")).join("\n");
+    const code = [...["google", "meta", "shell", "academy"].flatMap((d) => files(join(root, "components", d))), ...spec].map((f) => readFileSync(f, "utf8")).join("\n");
     for (const t of new Set(dos.flatMap(({ s }) => s.find))) assert.equal(new RegExp(`[>"\`\\s]${t.replace(/[+*?^$(){}|[\]\\]/g, "\\$&")}\\s*[<"\`{(]`).test(code), true, t);
   });
 });

@@ -2,10 +2,11 @@
 // /start: one press sets up a Jordanian practice business with both ad accounts, for people who don't read English setup forms.
 // The same commands as /onboarding, which stays one link away for a business of your own.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { startLesson } from "@/components/academy/store";
+import { LearnShell } from "@/components/learning/shell";
+import { useOpenMission } from "@/components/learning/next-up";
+import { LESSONS } from "@/lib/academy/lessons";
 import { buildEstimatedBrand } from "@/lib/market/byo";
 import { writeLive } from "@/lib/sim/live-clock";
 import { useSim } from "@/lib/sim/provider";
@@ -25,7 +26,7 @@ const followRealTime = (id: string, now: string) => writeLive(id, { real: Date.n
 
 export function QuickStart() {
   const { state, client, dispatch } = useSim();
-  const router = useRouter();
+  const openMission = useOpenMission();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [made, setMade] = useState<string | null>(null);
@@ -49,8 +50,8 @@ export function QuickStart() {
       const brandId = added.data?.id ?? Object.keys(added.state.brands).at(-1);
       await run("account.create", { platform: "meta", name: x.title, brandId, startingFunds: FUNDS });
       const last = await run("account.create", { platform: "google", name: x.title, brandId, startingFunds: FUNDS });
-      // First steps go smoothly; planned platform glitches can be turned on later in Settings.
-      await run("settings.update", { chaosLevel: 0 });
+      // First steps go smoothly: planned glitches and the English tips can be turned on later in Settings.
+      await run("settings.update", { chaosLevel: 0, coaching: false });
       followRealTime(last.state.id, last.state.now);
       setMade(x.title);
     } catch {
@@ -61,32 +62,29 @@ export function QuickStart() {
   };
 
   return (
-    <main className="ps-surface flex-1" lang="ar" dir="rtl">
-      <div className="mx-auto w-full max-w-[46rem] px-4 pb-20 pt-10 sm:px-6">
+    <LearnShell>
+      <div className="max-w-[46rem]">
         {made ? (
           <section aria-labelledby="made">
             <h1 id="made" className="text-3xl font-bold">
               جاهز: {made}
             </h1>
             <p className="mt-3 max-w-[60ch] leading-loose text-ps-ink-2">
-              عندك حساب Google Ads وحساب Meta Ads، في كل واحد 5,000 دولار تجريبية. الأسماء والأزرار هناك بالإنجليزية كما في المنصتين الحقيقيتين، ولوحة الدرس تشرحها بالعربية وأنت تعمل.
+              عندك حساب Google Ads وحساب Meta Ads، في كل واحد 5,000 دولار تجريبية. الأسماء والأزرار هناك بالإنجليزية كما في المنصتين الحقيقيتين، ولوحة المهمة تشرحها بالعربية وأنت تعمل.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button
                 variant="primary"
                 size="lg"
-                onClick={() => {
-                  startLesson("g1");
-                  router.push("/google/aw/campaigns/new");
-                }}
+                onClick={() => openMission(LESSONS[0]!)}
               >
-                ابدأ الدرس الأول
+                ابدأ المهمة الأولى
               </Button>
               <ButtonLink href="/google/aw/campaigns" size="lg">
-                افتح Google Ads
+                محاكي Google
               </ButtonLink>
               <ButtonLink href="/meta/adsmanager/manage/campaigns" size="lg">
-                افتح Meta Ads
+                محاكي Meta
               </ButtonLink>
             </div>
             <h2 className="mt-10 text-lg font-semibold">بعد نشر أول حملة</h2>
@@ -127,6 +125,6 @@ export function QuickStart() {
           </>
         )}
       </div>
-    </main>
+    </LearnShell>
   );
 }

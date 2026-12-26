@@ -3,7 +3,7 @@
 // start from a page with one problem. Checks and their official sources: lib/seo-lab/check.ts. Saved in this browser only.
 import { useMemo, useState } from "react";
 import { Check, CircleAlert, Copy, Info, Plus, Trash2 } from "lucide-react";
-import { BusinessNav } from "@/components/shell/home-dashboard";
+import { LearnShell } from "@/components/learning/shell";
 import { useLocalString, writeLocal } from "@/components/learn/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -51,12 +51,11 @@ export function SeoLab() {
   const after = exercise ? EXERCISES[EXERCISES.indexOf(exercise) + 1] : undefined;
 
   return (
-    <main className="ps-surface flex-1">
-      <div className="mx-auto grid w-full max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-16 pt-6 sm:px-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <BusinessNav active="/seo" />
-        <div className="min-w-0" lang="ar" dir="rtl">
+    <LearnShell wide>
+      <>
+        <div className="min-w-0">
           <header className="mb-5 max-w-[65ch]">
-            <h1 className="text-2xl font-semibold">مختبر SEO</h1>
+            <h1 className="text-3xl font-bold">مختبر SEO</h1>
             <p className="mt-2 leading-relaxed text-ps-ink-2">أصلح الصفحة وشاهد نتيجتها كما قد تظهر في Google. كل فحص مأخوذ من مستند رسمي، ولا أحد يستطيع أن يعدك بترتيب.</p>
           </header>
 
@@ -136,8 +135,8 @@ export function SeoLab() {
             </dl>
           </section>
         </div>
-      </div>
-    </main>
+      </>
+    </LearnShell>
   );
 }
 

@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, CalendarDays, ChevronDown, FileSearch, GraduationCap, Home, Megaphone, Search } from "lucide-react";
+import { BookOpen, ChevronDown, GraduationCap, Home, Megaphone, Search } from "lucide-react";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/components/ui/cn";
 import { PLATFORM_HOME } from "./deep-link";
@@ -13,8 +13,6 @@ export const NAV = [
   { href: PLATFORM_HOME.meta, match: "/meta", label: "Meta Ads", long: "Meta Ads (simulated)", icon: Megaphone },
   { href: PLATFORM_HOME.google, match: "/google", label: "Google Ads", long: "Google Ads (simulated)", icon: Search },
   { href: "/academy", match: "/academy", label: "Lessons", long: "Lessons (Arabic)", icon: BookOpen },
-  { href: "/seo", match: "/seo", label: "SEO", long: "SEO lab (Arabic)", icon: FileSearch },
-  { href: "/planner", match: "/planner", label: "Planner", long: "Content planner (Arabic)", icon: CalendarDays },
   { href: "/learn", match: "/learn", label: "Learn", long: "Guided scenarios", icon: GraduationCap },
 ] as const;
 

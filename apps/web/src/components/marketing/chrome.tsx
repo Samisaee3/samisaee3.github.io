@@ -1,14 +1,12 @@
 // Header and footer of the public pages (landing, privacy, terms). Arabic, right to left.
 import Link from "next/link";
-import { Alexandria } from "next/font/google";
+import { arabicFont } from "@/components/marketing/font";
 import { PaperbidGlyph } from "@/components/shell/mark";
 import { SITE } from "@/lib/site";
 
-const arabic = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-ar", display: "swap" });
-
 export function PublicPage({ children }: { children: React.ReactNode }) {
   return (
-    <div lang="ar" dir="rtl" className={`${arabic.variable} ps-surface flex min-h-dvh flex-col`} style={{ fontFamily: "var(--font-ar), system-ui, sans-serif" }}>
+    <div lang="ar" dir="rtl" className={`${arabicFont.variable} ps-surface flex min-h-dvh flex-col`} style={{ fontFamily: "var(--font-ar), system-ui, sans-serif" }}>
       <header className="border-b border-ps-rule bg-ps-card">
         <div className="mx-auto flex w-full max-w-[72rem] items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="ps-focus flex items-center gap-2 rounded-md font-semibold">
@@ -19,8 +17,8 @@ export function PublicPage({ children }: { children: React.ReactNode }) {
             <Link href="/academy" className="ps-focus rounded-md px-3 py-2 hover:bg-ps-paper-2">
               الدروس
             </Link>
-            <Link href="/home" className="ps-focus rounded-md px-3 py-2 hover:bg-ps-paper-2">
-              المحاكي
+            <Link href="/simulators" className="ps-focus rounded-md px-3 py-2 hover:bg-ps-paper-2">
+              المحاكيات
             </Link>
           </nav>
         </div>

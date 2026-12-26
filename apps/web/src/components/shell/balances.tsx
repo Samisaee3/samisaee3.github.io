@@ -29,8 +29,10 @@ const STATUS_LABEL: Record<AdAccount["status"], string> = {
 };
 export const accountStatusLabel = (a: AdAccount) => (a.status === "active" && a.balance < 50 ? "Low balance" : STATUS_LABEL[a.status]);
 
-export function Balances() {
-  const accounts = useSimSelector((s) => Object.values(s.accounts));
+/** `only`: inside one simulator, the money of that simulator. */
+export function Balances({ only }: { only?: AdAccount["platform"] }) {
+  const everyone = useSimSelector((s) => Object.values(s.accounts));
+  const accounts = only ? everyone?.filter((a) => a.platform === only) : everyone;
   const [funding, setFunding] = useState<AdAccount | null>(null);
   if (!accounts) return null;
   const total = accounts.reduce((a, x) => a + x.balance, 0);
@@ -62,7 +64,7 @@ export function Balances() {
             </div>
             {accounts.length === 0 ? (
               <div className="p-4">
-                <ButtonLink href="/onboarding" variant="primary" size="sm" onClick={close}>
+                <ButtonLink href="/start" variant="primary" size="sm" onClick={close}>
                   Set up ad accounts
                 </ButtonLink>
               </div>

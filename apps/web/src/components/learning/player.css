@@ -1,0 +1,24 @@
+/* Colours and sizes the lesson styles expect, for the player only. Always light: the drawings are made for it. */
+.ms {
+  --bg: #f8fafc; --card: #fff; --soft: #f1f5f9; --ink: #172033; --mute: #475569; --line: #cbd5e1;
+  --acc: #1d4ed8; --sel: #eff6ff; --ok: #166534; --okbg: #f0fdf4; --bad: #991b1b; --badbg: #fef2f2;
+  --gold: #f4b740; --goldk: #8a5a00; --sea: #172033; --warn: #92400e;
+  color-scheme: light;
+  font-family: var(--font-ar), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  z-index: 800;
+}
+.ms .ms-x { border: 0; background: none; cursor: pointer; }
+.ms .typed::before { content: attr(data-txt); }
+.ms .typed::after { display: none; }
+.ms .ms-fb { max-height: 32dvh; overflow: auto; }
+.ms button { cursor: pointer; }
+.ms button:disabled { cursor: default; }
+.ms .bub .spk { display: grid; place-items: center; }
+.ms :focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.ms [data-start]:focus-visible { outline: none; }
+.ms .mui:has(> .mui-nav:empty) { grid-template-columns: 1fr; }
+.ms .mui-nav:empty { display: none; }
+.ms .vphone.tt .vside { bottom: 150px; }
+.ms h1 { font-size: 24px; }
+@media (max-width: 640px) { .ms h1 { font-size: 21px; } }

@@ -8,6 +8,7 @@ import { Demonstration } from "@/components/marketing/demonstration";
 import { StartButton } from "@/components/marketing/start";
 import { ButtonLink } from "@/components/ui/button";
 import { LESSONS } from "@/lib/academy/lessons";
+import { COURSES } from "@/lib/learning/content";
 import { HOME_DESCRIPTION, HOME_TITLE, share } from "@/lib/seo";
 import shot from "../../public/simulator.png";
 
@@ -15,10 +16,14 @@ export const metadata: Metadata = { title: { absolute: HOME_TITLE }, ...share({ 
 
 const SAMPLE = simulate({ platform: "meta", dailyBudget: 20, days: 28, baseCpm: 2.4, ctr: 0.012, cvr: 0.03, seed: 7 }).map(({ day, spend, conversions, learning }) => ({ day, spend, conversions, learning }));
 
+const lessons = COURSES.reduce((a, c) => a + c.units.reduce((b, u) => b + u.lessons.length, 0), 0);
+const cases = COURSES.reduce((a, c) => a + c.cases.length, 0);
 const PLACES = [
-  { href: "/google/aw/campaigns", title: "Google Ads", body: "Search وPerformance Max وDemand Gen وVideo وDisplay وShopping وApp. مع الكلمات المفتاحية ومحاكي العروض والتجارب." },
-  { href: "/meta/adsmanager/manage/campaigns", title: "Meta Ads", body: "كل أهداف الحملات، والجماهير، والنماذج الفورية، والكتالوج، واختبارات A/B، ومراجعة الإعلان ورفضه." },
-  { href: "/academy", title: "دروس بالنقر", body: `${LESSONS.length} درساً عربياً داخل المحاكي: يشرح الدرس الخطوة ويدلّك على الزر ويتأكد أنك أنجزتها.` },
+  { href: "/academy/paths", title: "المسارات", body: `${lessons} درساً في ستة مسارات: جوجل، وميتا، وتيك توك وسناب، وSEO، وإدارة السوشال، والميديا باير. كل درس موقف مع عميل، تقرر فيه وتعرف السبب.` },
+  { href: "/google/aw/campaigns", title: "محاكي Google Ads", body: "Search وPerformance Max وDemand Gen وVideo وDisplay وShopping وApp. مع الكلمات المفتاحية ومحاكي العروض والتجارب." },
+  { href: "/meta/adsmanager/manage/campaigns", title: "محاكي Meta Ads", body: "كل أهداف الحملات، والجماهير، والنماذج الفورية، والكتالوج، واختبارات A/B، ومراجعة الإعلان ورفضه." },
+  { href: "/simulators", title: "مهام داخل المحاكي", body: `${LESSONS.length} مهمة: لوحة عربية تشرح الخطوة وتدلّك على الزر وتتأكد من حسابك أنك أنجزتها.` },
+  { href: "/academy/cases", title: "حالات للتشخيص", body: `${cases} مشكلة عملاء بأرقامها: إنفاق يطير، وتحويلات منفوخة، وطلبات توقفت فجأة.` },
   { href: "/seo", title: "مختبر SEO", body: "أصلح صفحات تجريبية أو افحص صفحتك، وشاهد كيف تظهر في نتائج البحث." },
   { href: "/planner", title: "مخطط المحتوى", body: "رتّب منشورات حساباتك على تقويم يعرف حدود كل شبكة، وصدّرها ملفاً." },
 ];
@@ -29,11 +34,11 @@ export default function Landing() {
       <main className="flex-1">
         <section className="mx-auto w-full max-w-[72rem] px-4 pt-12 sm:px-6 sm:pt-16">
           <h1 className="max-w-[20ch] text-balance text-4xl font-bold leading-[1.3] sm:text-5xl sm:leading-[1.3]">اغلط في حملتك هنا، قبل أن تدفع ثمن الغلط.</h1>
-          <p className="mt-5 max-w-[56ch] text-lg leading-loose text-ps-ink-2">محاكٍ لإعلانات Google وMeta بالمال التجريبي. أنشئ الحملة خطوة بخطوة، مرّر أسبوعاً في ثوانٍ، وشاهد ما نجح وما ضاع. فيه سوق أردني ودروس عربية.</p>
+          <p className="mt-5 max-w-[56ch] text-lg leading-loose text-ps-ink-2">تعلّم بالعربية من مواقف مع عملاء تدريبيين، ثم نفّذ الحملة بيدك في محاكي Google أو محاكي Meta بمال تجريبي، ومرّر أسبوعاً في ثوانٍ لترى ما نجح وما ضاع.</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <StartButton id="start" />
-            <ButtonLink href="/academy" size="lg">
-              تعلّم خطوة بخطوة
+            <ButtonLink href="/simulators" size="lg">
+              افتح المحاكيات
             </ButtonLink>
           </div>
           <p className="mt-3 text-sm text-ps-ink-2">مجاني، بلا تسجيل ولا بطاقة. الأفضل على شاشة حاسوب.</p>

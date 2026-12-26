@@ -1,9 +1,9 @@
-// /academy: Arabic click-through lessons. Added 2026-12-25.
 import type { Metadata } from "next";
-import { Academy } from "@/components/academy/academy";
 
-export const metadata: Metadata = { title: "Lessons (Arabic)" };
+import { Today } from "@/components/learning/today";
 
-export default function AcademyPage() {
-  return <Academy />;
+export const metadata: Metadata = { title: "تعلّم" };
+
+export default function Page() {
+  return <Today />;
 }

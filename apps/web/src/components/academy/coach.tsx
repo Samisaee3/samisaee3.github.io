@@ -7,9 +7,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Crosshair, X } from "lucide-react";
 import { useSim } from "@/lib/sim/provider";
+import { updateProgress, useProgress } from "@/lib/learning/use-progress";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
-import { LESSONS, answerKey, lessonProgress, stepHref, type AskStep, type Lesson } from "@/lib/academy/lessons";
+import { LESSONS, answerKey, lessonProgress, needsCampaign, stepHref, type AskStep, type Lesson } from "@/lib/academy/lessons";
 import { pointAt } from "./point";
 import { saveAnswer, setCoachOpen, startLesson, useActiveLesson, useAnswers, useCoachOpen } from "./store";
 
@@ -21,7 +22,8 @@ export function LessonCoach() {
   const lesson = LESSONS.find((l) => l.id === id);
   // A graded scenario has its own panel and its own rules; the coach stays out of the way.
   const graded = !!state?.scenario && state.scenario.status === "active";
-  if (!lesson || !state || graded || /^\/(academy|seo|planner|learn|settings)(\/|$)/.test(pathname)) return null;
+  // Only inside its own simulator: a Google task has nothing to say in Meta.
+  if (!lesson || !state || graded || !pathname.startsWith(`/${lesson.track}`)) return null;
   return (
     <div data-coach className="ps-surface pointer-events-none fixed bottom-4 start-4 z-[640] max-w-[calc(100vw-2rem)] bg-transparent">
       {open ? <Panel lesson={lesson} /> : <Pill lesson={lesson} />}
@@ -35,7 +37,7 @@ function Pill({ lesson }: { lesson: Lesson }) {
   return (
     <button type="button" lang="ar" dir="rtl" onClick={() => setCoachOpen(true)} aria-expanded={false} className="ps-focus pointer-events-auto inline-flex h-10 items-center gap-2 rounded-full bg-ps-bar px-3.5 text-[13px] font-medium text-ps-bar-ink shadow-ps hover:bg-ps-bar-2">
       <BookOpen className="size-4 text-ps-marker" aria-hidden="true" />
-      الدرس: <span className="ps-tnum">{p.count}/{lesson.steps.length}</span>
+      المهمة: <span className="ps-tnum">{p.count}/{lesson.steps.length}</span>
     </button>
   );
 }
@@ -44,7 +46,14 @@ function Panel({ lesson }: { lesson: Lesson }) {
   const { state } = useSim();
   const answers = useAnswers();
   const p = lessonProgress(lesson, state, answers);
+  // A mission stays done once finished, even if the learner later opens another business.
+  const finished = p.next < 0;
+  const known = !!useProgress().missions[lesson.id];
+  useEffect(() => {
+    if (finished && !known) updateProgress((x) => ({ ...x, missions: { ...x.missions, [lesson.id]: new Date().toISOString() } }));
+  }, [finished, known, lesson.id]);
   const [picked, setPicked] = useState<number | null>(null);
+  const [list, setList] = useState(false);
   const [missing, setMissing] = useState(false);
   const pathname = usePathname() ?? "";
   // Follow the first open step unless the learner opened another one. A finished step hands over to the next by itself.
@@ -56,7 +65,6 @@ function Panel({ lesson }: { lesson: Lesson }) {
   }
   const at = picked ?? p.next;
   const step = at >= 0 ? lesson.steps[at] : undefined;
-  const next = LESSONS[LESSONS.indexOf(lesson) + 1];
 
   // Keep the page's last buttons reachable above the panel.
   const ref = useRef<HTMLElement>(null);
@@ -93,54 +101,66 @@ function Panel({ lesson }: { lesson: Lesson }) {
   };
 
   return (
-    <section ref={ref} onPointerDown={stay} onKeyDown={stay} lang="ar" dir="rtl" aria-label="الدرس" className="pointer-events-auto flex max-h-[70vh] w-[23rem] max-w-full flex-col overflow-hidden rounded-xl border border-ps-rule bg-ps-card text-ps-ink shadow-ps">
+    <section ref={ref} onPointerDown={stay} onKeyDown={stay} lang="ar" dir="rtl" aria-label="المهمة" className="pointer-events-auto flex max-h-[70vh] w-[23rem] max-w-full flex-col overflow-hidden rounded-xl border border-ps-rule bg-ps-card text-ps-ink shadow-ps">
       <header className="flex items-start gap-2 bg-ps-bar px-3.5 py-2.5 text-ps-bar-ink">
         <BookOpen className="mt-0.5 size-4 shrink-0 text-ps-marker" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold leading-snug">{lesson.title}</h2>
-          <p className="ps-tnum text-[12px] text-ps-bar-ink-2">
+          <button type="button" onClick={() => setList(!list)} aria-expanded={list} className="ps-focus ps-tnum inline-flex items-center gap-1 rounded text-[12px] text-ps-bar-ink-2 hover:text-ps-bar-ink">
             {p.count} من {lesson.steps.length}
-          </p>
+            <span className="underline underline-offset-2">{list ? "أخفِ الخطوات" : "كل الخطوات"}</span>
+          </button>
         </div>
-        <button type="button" onClick={() => setCoachOpen(false)} aria-label="تصغير الدرس" className="ps-focus rounded p-1 text-ps-bar-ink-2 hover:bg-ps-bar-2 hover:text-ps-bar-ink">
+        <button type="button" onClick={() => setCoachOpen(false)} aria-label="تصغير المهمة" className="ps-focus rounded p-1 text-ps-bar-ink-2 hover:bg-ps-bar-2 hover:text-ps-bar-ink">
           <ChevronDown className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" onClick={() => startLesson(null)} aria-label="إغلاق الدرس" className="ps-focus rounded p-1 text-ps-bar-ink-2 hover:bg-ps-bar-2 hover:text-ps-bar-ink">
+        <button type="button" onClick={() => startLesson(null)} aria-label="إغلاق المهمة" className="ps-focus rounded p-1 text-ps-bar-ink-2 hover:bg-ps-bar-2 hover:text-ps-bar-ink">
           <X className="size-4" aria-hidden="true" />
         </button>
       </header>
       <div className="min-h-0 overflow-y-auto">
-        <ol className="grid gap-0.5 border-b border-ps-rule p-2">
+        {list && <ol className="grid gap-0.5 border-b border-ps-rule p-2">
           {lesson.steps.map((s, i) => (
             <li key={s.id}>
-              <button type="button" onClick={() => (setPicked(i), setMissing(false))} aria-current={i === at ? "step" : undefined} className={cn("ps-focus flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-[13px]", i === at ? "bg-ps-paper-2 font-semibold" : "text-ps-ink-2 hover:bg-ps-paper-2")}>
+              <button type="button" onClick={() => (setPicked(i), setMissing(false), setList(false))} aria-current={i === at ? "step" : undefined} className={cn("ps-focus flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-[13px]", i === at ? "bg-ps-paper-2 font-semibold" : "text-ps-ink-2 hover:bg-ps-paper-2")}>
                 <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border text-[11px]", p.done[i] ? "border-ps-money bg-ps-money text-white" : "border-ps-rule")}>{p.done[i] ? <Check className="size-3" aria-label="تمّت" /> : i + 1}</span>
                 {s.title}
               </button>
             </li>
           ))}
-        </ol>
-        <div className="grid gap-3 p-3.5 text-sm leading-relaxed" aria-live="polite">
+        </ol>}
+        <div className="grid gap-2.5 p-3.5 text-sm leading-relaxed" aria-live="polite">
           {!step && (
             <>
-              <p className="font-semibold">أنهيت الدرس.</p>
+              <p className="font-semibold">أنهيت المهمة.</p>
               <p className="text-ps-ink-2">{lesson.myth}</p>
               <div className="flex flex-wrap gap-2">
-                {next && <Button variant="primary" onClick={() => startLesson(next.id)}>الدرس التالي</Button>}
-                <ButtonLink href="/academy" variant="secondary">
-                  كل الدروس
+                <ButtonLink href="/academy" variant="primary" onClick={() => startLesson(null)}>
+                  خطوتك التالية
                 </ButtonLink>
+                <ButtonLink href="/simulators">كل المهام</ButtonLink>
               </div>
             </>
           )}
           {step?.kind === "do" && (
             <>
-              <p>
+              <h3 className="text-[15px] font-semibold">
+                {at + 1}. {step.title}
+              </h3>
+              <p className="text-ps-ink-2 max-sm:hidden">
                 <strong>لماذا؟</strong> {step.why}
               </p>
               <p>
                 <strong>كيف؟</strong> {step.how}
               </p>
+              {needsCampaign(step, state) && (
+                <p className="rounded-md bg-ps-warn-soft px-3 py-2">
+                  هذه الخطوة تعمل على حملة بحث، ولا توجد عندك واحدة بعد.{" "}
+                  <Link className="font-semibold underline" href="/google/aw/campaigns/new">
+                    أنشئ حملة
+                  </Link>
+                </p>
+              )}
               <div className="flex flex-wrap items-center gap-2">
                 {(pathname !== step.href || step.campaign) && (
                   <ButtonLink variant="primary" href={stepHref(step, state)} onClick={() => setMissing(false)}>

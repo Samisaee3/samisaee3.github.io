@@ -11,6 +11,15 @@ import { fastForward, onboard, readState, setChaos, settle, shot, watchErrors } 
 const ROUTES = [
   "/",
   "/academy",
+  "/academy/paths",
+  "/academy/course",
+  "/academy/lesson?id=mt5-1",
+  "/academy/test?c=meta&u=4",
+  "/academy/review",
+  "/academy/cases",
+  "/academy/progress",
+  "/academy/glossary",
+  "/simulators",
   "/start",
   "/seo",
   "/planner",
@@ -288,7 +297,7 @@ test("phone width: landing, onboarding, home, Ads Manager, Google Ads have no ho
   await page.setViewportSize({ width: 375, height: 812 });
   await onboard(page, "Dustwren Cleaning");
   const problems: string[] = [];
-  for (const route of ["/", "/start", "/onboarding", "/home", "/settings", "/learn", "/academy", "/seo", "/planner", "/meta/adsmanager/manage/campaigns", "/google/aw/overview"]) {
+  for (const route of ["/", "/start", "/onboarding", "/home", "/settings", "/learn", "/academy", "/academy/course", "/academy/cases", "/academy/progress", "/simulators", "/seo", "/planner", "/meta/adsmanager/manage/campaigns", "/google/aw/overview"]) {
     await page.goto(route, { waitUntil: "networkidle" });
     await page.waitForTimeout(300);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -301,7 +310,7 @@ test("phone width: landing, onboarding, home, Ads Manager, Google Ads have no ho
 test("widths 768 to 1440: key pages have no horizontal scroll", async ({ page }) => {
   test.setTimeout(300_000);
   await onboard(page, "Northloop");
-  const pages = ["/", "/start", "/home", "/learn", "/academy", "/seo", "/planner", "/settings", "/meta/adsmanager/manage/campaigns", "/meta/events_manager", "/meta/billing_hub", "/google/aw/overview", "/google/aw/campaigns", "/google/aw/campaigns/new", "/google/aw/keywords", "/google/merchant"];
+  const pages = ["/", "/start", "/home", "/learn", "/academy", "/academy/course", "/academy/cases", "/academy/progress", "/simulators", "/seo", "/planner", "/settings", "/meta/adsmanager/manage/campaigns", "/meta/events_manager", "/meta/billing_hub", "/google/aw/overview", "/google/aw/campaigns", "/google/aw/campaigns/new", "/google/aw/keywords", "/google/merchant"];
   const problems: string[] = [];
   for (const width of [768, 1024, 1280, 1366, 1440]) {
     await page.setViewportSize({ width, height: 1000 });

@@ -135,4 +135,5 @@ node scripts/spec-coverage.mjs --google gads-src --meta meta-spec > docs/COVERAG
 - **أولوية القنوات وتوزيع الميزانية (غير موجودة، الأولى بالتنفيذ).** أعلنتها Google في 2026-10-14 وبدأ إتاحتها في 2026-10-15 لحملات Search وShopping وPerformance Max وDemand Gen. المرجع: https://support.google.com/google-ads/answer/18385152 . المؤكد من ملخص الصفحة الرسمية: لكل قناة أولوية High أو Low، وتوزيع الميزانية غير مدعوم في Demand Gen. **اقرأ الصفحة كاملة قبل البناء**: لم تُقرأ كاملة هنا. نقاط البدء: `CampaignPlan.partners` و`displayExpansion` في `google/delivery/plan.ts`، وصرف الشركاء في `delivery/serve.ts`، وDisplay Expansion في `delivery/media.ts`
 - **تقرير AI Max الموحد:** أعلنته Google في 2026-09-23 ولم يُتح عند الإعلان (https://blog.google/products/ads-commerce/ai-max-language-reporting-features/). تأكد من إتاحته وشكله قبل تقليده
 - **اكتشاف الجمهور بالذكاء الاصطناعي في Meta:** ذكره ChatGPT بتاريخ 2026-10-06 ولم نتحقق منه من صفحة Meta
+- **أمثلة أردنية في الدروس:** تحويل مشروع «عطور سعيد» إلى دينار يحتاج مراجعة كل مسألة حسابية (38 سؤال إدخال وعشرات الاختيارات)
 - **سيناريوهات Learn ما زالت بالإنجليزية:** ترجمتها تفيد المبتدئ العربي

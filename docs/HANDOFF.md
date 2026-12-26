@@ -2,6 +2,21 @@
 
 نسخة معدّلة من Paperbid بتاريخ 2026-12-25، برخصة AGPL-3.0-only نفسها. لا تحذف `LICENSE` أو `NOTICE`، واقرأ `TRADEMARKS.md` قبل نشر أي نسخة. اقرأ `docs/ARCHITECTURE.md` و`apps/web/AGENTS.md` قبل التعديل.
 
+## دمج «تعلّم» وفصل المحاكيات (2026-12-26)
+
+| الجزء | الملف |
+|---|---|
+| نقل الدروس من مستودع «تعلّم»: 227 درساً، 239 مصطلحاً، الرسوم والأنماط | `node scripts/import-lessons.mjs <مجلد تعلّم>`. الناتج في `content/learn/` و`components/learning/scenes.*`، **لا تعدّله يدوياً**: عدّل الدرس هناك وأعد التشغيل |
+| التصحيح، والتقدّم، والمراجعة بعد 1 و3 و7 و21 يوماً | `lib/learning/{answers,progress}.ts` (دوال صافية)، `use-progress.ts` (المفتاح `hamla:learn`) |
+| مشغّل الدرس والاختبار والمراجعة | `components/learning/player.tsx` |
+| الصفحات | `/academy` و`/academy/{paths,course,lesson,test,review,cases,progress,glossary}` و`/simulators` |
+| مهام المحاكي (20)، كل واحدة مربوطة بوحدة | `lib/academy/lessons.ts` (`unit`)، واللوحة `components/academy/coach.tsx` |
+
+- ترتيب الوحدة: دروس، ثم مهمة في المحاكي، ثم اختبار 80%. ثلاثة مؤشرات لكل وحدة: تعرف، تنفّذ، تتذكر
+- صفحات التعلم لها قائمتها العربية (`components/learning/shell.tsx`) بلا شريط المحاكي. داخل `/google` و`/meta` الشريط يعرض مال ذلك المحاكي وحده، ولوحة المهمة لا تظهر في محاكٍ آخر
+- أمثلة الدروس بالريال السعودي كما كُتبت (متجر في الرياض)، والتطبيق في المحاكي على السوق الأردني. تغيير العملة يحتاج إعادة حساب الأمثلة لا استبدال كلمة
+- أُصلح: صفحات Meta التي لها فهرس وصفحة رقم (Ads Reporting وExperiments) كانت تطلب ملفاً غير موجود في الموقع المنشور
+
 ## الموقع العام (2026-12-26)
 
 https://samisaee3.github.io من المستودع https://github.com/Samisaee3/samisaee3.github.io

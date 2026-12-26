@@ -19,4 +19,7 @@ MODIFIED VERSION. This copy, published as "Hamla Lab" (https://samisaee3.github.
 Paperbid, changed from 2026-12-25 on. It is not the original and is not endorsed by its author. It adds
 Jordan targeting, Arabic lessons and pages, an SEO lab, a content planner, bid simulators and a static
 public build, and fixes several bugs. The changes are under the same license (AGPL-3.0-only) and are
-listed in docs/HANDOFF.md. Source: https://github.com/Samisaee3/samisaee3.github.io
+listed in docs/HANDOFF.md.
+The Arabic lessons, their player's drawings and styles (apps/web/src/content/learn, components/learning/scenes.*)
+come from "تعلّم" (Samisaee3/taallam-ads-platform), GPL-3.0, by the same maintainer, imported with
+scripts/import-lessons.mjs. GPL-3.0 and AGPL-3.0 code may be combined (section 13 of both licenses). Source: https://github.com/Samisaee3/samisaee3.github.io

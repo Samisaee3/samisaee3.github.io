@@ -1,14 +1,13 @@
 "use client";
-// Opens the simulator: setup for a new visitor, home when this browser already has a workspace with ad accounts.
+// Opens the learning space, where the next step is always one press away.
 import { ButtonLink } from "@/components/ui/button";
-import { useSimState } from "@/lib/sim/provider";
+import { useProgress } from "@/lib/learning/use-progress";
 
 export function StartButton({ id }: { id?: string }) {
-  const state = useSimState();
-  const setUp = !!state && Object.keys(state.accounts).length > 0;
+  const begun = !!useProgress().course;
   return (
-    <ButtonLink id={id} href={setUp ? "/home" : "/start"} variant="primary" size="lg">
-      {setUp ? "أكمل من حيث توقفت" : "ابدأ الآن"}
+    <ButtonLink id={id} href="/academy" variant="primary" size="lg">
+      {begun ? "أكمل من حيث توقفت" : "ابدأ الآن"}
     </ButtonLink>
   );
 }
