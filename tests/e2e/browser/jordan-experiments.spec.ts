@@ -28,6 +28,19 @@ test("Google: bid simulator on a Manual CPC campaign, then a custom experiment t
   await spend(page, "300");
   await publishGoogle(page);
 
+  // Channel prioritization: Display Low with 5% of the daily budget, saved and still there after a reload.
+  const campaignId = Object.keys((await readState<State>(page)).google.campaigns)[0]!;
+  await page.goto(`/google/aw/settings?campaignId=${campaignId}`);
+  await page.getByRole("button", { name: /^Channel Prioritization/ }).click();
+  await page.getByLabel("Use campaign-level settings").check();
+  await page.getByLabel("Google Display Network priority").selectOption("LOW");
+  await page.getByLabel(/Google Display Network: daily budget allocation/).fill("5");
+  await shot(page, "channel-prioritization");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Changes saved")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: /^Channel Prioritization.*Display Network: Low/ })).toBeVisible();
+
   // Right after publishing there is nothing to learn from.
   await page.goto("/google/aw/adgroups");
   const open = page.getByRole("button", { name: /^Bid simulator/ }).first();

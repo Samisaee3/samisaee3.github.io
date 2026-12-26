@@ -11,6 +11,7 @@
 // The plan is a pure function of the workspace (config, runtime memory, market conditions) and the date, so it is
 // cached in memory keyed by workspace id/seed, customer, date, the command log sequence and a delivery epoch.
 
+import { channelLimits, type ChannelLimits } from "./channels.ts";
 import { isJordanGoogleId } from "../../market/jordan.ts";
 import { dayOfWeek, type ISODate } from "../../core/time.ts";
 import type { SimState } from "../../core/types.ts";
@@ -113,6 +114,8 @@ export interface CampaignPlan {
   ads: Record<string, AdWeight[]>;
   partners: boolean;
   displayExpansion: boolean;
+  /** Channel prioritization and budget allocation. */
+  channels: ChannelLimits;
   aiMax: boolean;
   /** Final URL expansion share of clicks sent to Google-selected pages. */
   fueShare: number;
@@ -404,6 +407,7 @@ function buildPlan(state: SimState, customerId: string, date: ISODate, key: stri
       ads: {},
       partners: c.type === "SEARCH" ? c.networkSettings.targetSearchNetwork : c.type === "PERFORMANCE_MAX" ? (c.performanceMax?.searchPartners ?? true) : c.type === "SHOPPING" ? c.networkSettings.targetSearchNetwork : false,
       displayExpansion: c.type === "SEARCH" && c.networkSettings.targetContentNetwork,
+      channels: channelLimits(state, c),
       aiMax: c.type === "SEARCH" && !!c.search?.aiMax.enabled,
       fueShare: c.type === "SEARCH" ? (c.search?.aiMax.enabled && c.search.aiMax.finalUrlExpansion ? 0.22 : 0) : c.type === "PERFORMANCE_MAX" ? (c.performanceMax?.finalUrlExpansion ? 0.3 : 0) : 0,
       media: null,

@@ -148,10 +148,17 @@ const zVideoSettings = z.object({
 
 const zFrequencyCap = z.object({ events: z.number().int(), eventType: z.enum(["IMPRESSION", "VIDEO_VIEW"]).default("IMPRESSION"), timeUnit: z.enum(["DAY", "WEEK", "MONTH"]), level: z.enum(["CAMPAIGN", "AD_GROUP", "AD"]).default("CAMPAIGN") });
 
+const zChannelPriority = z.object({ priority: z.enum(["HIGH", "LOW"]), dailyAllocationPercent: z.number().min(0).max(100).nullable().default(null) });
+
 export const zCampaignSettings = z.object({
   name: z.string().optional(),
   startDate: zDate.optional(),
   endDate: zDate.nullable().optional(),
+  channelPriorities: z
+    .object({ searchPartners: zChannelPriority, display: zChannelPriority })
+    .nullable()
+    .optional()
+    .describe("Channel prioritization (Search and Performance Max). Every channel is High by default; a Low channel can have a daily allocation, 0 to 100 percent of the average daily budget (best effort, 0 = no spend). null = back to the default"),
   networkSettings: z.object({ targetGoogleSearch: z.boolean(), targetSearchNetwork: z.boolean(), targetContentNetwork: z.boolean(), targetYouTube: z.boolean() }).partial().optional().describe("Search: targetSearchNetwork = Google search partners, targetContentNetwork = Display Network (Display Expansion)"),
   geoTargetTypeSetting: z
     .object({
@@ -314,6 +321,13 @@ function applySettings(draft: SimState, ctx: Ctx, c: GoogleCampaign, s: Campaign
         for (const k of Object.keys(ns) as Array<keyof typeof ns>) if (ns[k] !== undefined && ns[k] !== c.networkSettings[k]) googleFail("NETWORK_NOT_ALLOWED", { field: `networkSettings.${k}`, params: { type: typeLabel } });
     }
     c.networkSettings = n;
+  }
+  if (s.channelPriorities !== undefined) {
+    if (s.channelPriorities && c.type !== "SEARCH" && c.type !== "PERFORMANCE_MAX") googleFail("NETWORK_NOT_ALLOWED", { field: "channelPriorities", params: { type: typeLabel } });
+    if (s.channelPriorities && draft.google.budgets[c.budgetId]?.period === "CUSTOM_PERIOD") googleFail("NETWORK_NOT_ALLOWED", { field: "channelPriorities", params: { type: typeLabel }, message: "Channel prioritization isn't available with a campaign total budget" });
+    for (const k of ["searchPartners", "display"] as const)
+      if (s.channelPriorities?.[k].priority === "HIGH" && s.channelPriorities[k].dailyAllocationPercent !== null) googleFail("NETWORK_NOT_ALLOWED", { field: `channelPriorities.${k}`, params: { type: typeLabel }, message: "Budget allocation is only for Low priority channels" });
+    c.channelPriorities = s.channelPriorities;
   }
   if (s.geoTargetTypeSetting) c.geoTargetTypeSetting = { positiveGeoTargetType: s.geoTargetTypeSetting.positiveGeoTargetType, negativeGeoTargetType: "PRESENCE" };
   if (s.trackingTemplate !== undefined) c.trackingTemplate = checkTrackingTemplate(s.trackingTemplate);
@@ -772,7 +786,7 @@ function copyListingTree(draft: SimState, ctx: Ctx, kind: GoogleListingGroup["ow
 // Update helpers
 // ---------------------------------------------------------------------------------------------
 
-const UPDATE_FIELDS = ["name", "startDate", "endDate", "networkSettings", "geoTargetTypeSetting", "trackingTemplate", "finalUrlSuffix", "customParameters", "frequencyCaps", "inventoryType", "deviceTargeting", "adRotation", "conversionGoals", "search", "performanceMax", "demandGen", "shopping", "video", "display", "app"] as const;
+const UPDATE_FIELDS = ["name", "startDate", "endDate", "networkSettings", "channelPriorities", "geoTargetTypeSetting", "trackingTemplate", "finalUrlSuffix", "customParameters", "frequencyCaps", "inventoryType", "deviceTargeting", "adRotation", "conversionGoals", "search", "performanceMax", "demandGen", "shopping", "video", "display", "app"] as const;
 
 function describeUpdate(before: GoogleCampaign, after: GoogleCampaign, fields: string[]): string {
   const parts: string[] = [];
@@ -783,6 +797,10 @@ function describeUpdate(before: GoogleCampaign, after: GoogleCampaign, fields: s
     else if (f === "networkSettings") {
       const n = after.networkSettings;
       parts.push(`Networks changed: Search partners ${n.targetSearchNetwork ? "on" : "off"}, Display Network ${n.targetContentNetwork ? "on" : "off"}`);
+    } else if (f === "channelPriorities") {
+      const p = after.channelPriorities;
+      const say = (x: { priority: string; dailyAllocationPercent: number | null }) => (x.priority === "HIGH" ? "High" : `Low${x.dailyAllocationPercent === null ? "" : `, up to ${x.dailyAllocationPercent}% of daily budget`}`);
+      parts.push(p ? `Channel prioritization changed: Search partners ${say(p.searchPartners)}; Display Network ${say(p.display)}` : "Channel prioritization back to account default");
     } else if (f === "geoTargetTypeSetting") parts.push(`Location options changed to ${after.geoTargetTypeSetting.positiveGeoTargetType === "PRESENCE" ? "Presence" : "Presence or interest"}`);
     else if (f === "search" && JSON.stringify(before.search?.aiMax) !== JSON.stringify(after.search?.aiMax)) parts.push(`AI Max ${after.search?.aiMax.enabled ? "on" : "off"} (text customization ${after.search?.aiMax.textCustomization ? "on" : "off"}, Final URL expansion ${after.search?.aiMax.finalUrlExpansion ? "on" : "off"})`);
     else if (f === "conversionGoals") parts.push(`Conversion goals changed to ${after.conversionGoals.useAccountDefault ? "account-default goals" : after.conversionGoals.customGoalId ? "a custom goal" : "campaign-specific goals"}`);

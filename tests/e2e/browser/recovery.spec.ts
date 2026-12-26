@@ -44,3 +44,26 @@ test("a workspace that crashes every page can be switched away from or removed",
   await page.reload();
   await expect(page.getByRole("heading", { name: "Something went wrong" })).toHaveCount(0);
 });
+
+test("a change whose save is still running when the page reloads isn't lost", async ({ page }) => {
+  await onboard(page, "Northloop");
+  await page.goto("/meta/commerce");
+  await expect(page.getByRole("button", { name: "Create catalog" }).first()).toBeVisible();
+  // A slow disk: every write from here on stays open and never commits, so the reload aborts it.
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...a: Parameters<typeof put>) {
+      const hold = () => void (this.get("never").onsuccess = hold);
+      hold();
+      return put.apply(this, a);
+    };
+  });
+  await page.getByRole("button", { name: "Create catalog" }).first().click();
+  const dialog = page.locator("dialog[open]");
+  await dialog.getByLabel("Catalog name").fill("Saved on a slow disk");
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.waitForTimeout(1000); // past the save delay: the write has started
+  await page.reload();
+  await expect(page.getByText("Saved on a slow disk").first()).toBeVisible();
+});

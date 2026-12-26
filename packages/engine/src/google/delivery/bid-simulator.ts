@@ -102,7 +102,7 @@ export function simulateBids(state: SimState, scope: SimulatorScope, id: string)
   const rt = live ? structuredClone(live) : null;
   if (!units.length || !rt) return no("Not enough recent auctions to estimate from.");
 
-  const partners = cp.partners ? 1 + AUCTION.partners.volume * AUCTION.partners.ctr * AUCTION.partners.cpc : 1;
+  const partners = cp.partners ? 1 + cp.channels.partnerScale * AUCTION.partners.volume * AUCTION.partners.ctr * AUCTION.partners.cpc : 1;
   const week = Array.from({ length: 7 }, (_, d) => addDays(from, d)).map((d) => dayOfWeek(d));
   const estimate = (bid: number, lambda = rt.lambda) => {
     const out = { impressions: 0, top: 0, clicks: 0, cost: 0, conversions: 0 };

@@ -570,6 +570,8 @@ export interface GoogleCampaign {
     targetContentNetwork: boolean; // Search campaigns: "Include Google Display Network" (Display Expansion); Demand Gen: campaign-level Display (false overrides ad groups; locked to true from the week of Dec 1, 2026)
     targetYouTube: boolean;
   };
+  /** Channel prioritization, campaign-level (Search, Performance Max). Missing or null = the default: every channel High. [cmd] */
+  channelPriorities?: { searchPartners: GoogleChannelPriority; display: GoogleChannelPriority } | null;
   /** Location options (Campaign settings > Locations > Location options). */
   geoTargetTypeSetting: {
     positiveGeoTargetType: "PRESENCE_OR_INTEREST" | "PRESENCE";
@@ -1888,6 +1890,12 @@ export interface GoogleChangeEvent {
 // ---------------------------------------------------------------------------------------------
 // Keyword Planner
 // ---------------------------------------------------------------------------------------------
+
+/** `dailyAllocationPercent`: optional, Low channels only; a best-effort share of the average daily budget. */
+export interface GoogleChannelPriority {
+  priority: "HIGH" | "LOW";
+  dailyAllocationPercent: number | null;
+}
 
 export interface GoogleKeywordPlan {
   id: GoogleId;

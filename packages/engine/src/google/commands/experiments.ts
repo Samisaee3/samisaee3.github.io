@@ -243,7 +243,7 @@ export const experimentCommands = [
       if (!trial) googleFail("OPERATION_NOT_PERMITTED_FOR_CONTEXT", { field: "experimentId", params: { entity: "experiment" }, message: "Apply the winning arm's changes to your campaigns manually" });
       const old = ex.status;
       if (p.mode === "APPLY_TO_ORIGINAL") {
-        for (const k of ["networkSettings", "geoTargetTypeSetting", "adRotation", "conversionGoals", "trackingTemplate", "finalUrlSuffix", "customParameters", "frequencyCaps", "deviceTargeting", "search", "performanceMax", "demandGen", "shopping", "video", "display"] as const) (base as unknown as Record<string, unknown>)[k] = structuredClone(trial[k]);
+        for (const k of ["networkSettings", "channelPriorities", "geoTargetTypeSetting", "adRotation", "conversionGoals", "trackingTemplate", "finalUrlSuffix", "customParameters", "frequencyCaps", "deviceTargeting", "search", "performanceMax", "demandGen", "shopping", "video", "display"] as const) (base as unknown as Record<string, unknown>)[k] = structuredClone(trial[k]);
         if (JSON.stringify(base.bidding) !== JSON.stringify(trial.bidding))
           setCampaignBidding(draft, ctx, base, { ...trial.bidding, type: trial.bidding.type, portfolioId: trial.bidding.portfolioId ?? undefined } as never);
         const trialGroups = new Map(adGroupsOf(draft, trial.id).map((g) => [g.name, g]));

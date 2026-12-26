@@ -340,7 +340,7 @@ function expectCampaign(state: SimState, plan: CustomerPlan, cp: CampaignPlan, c
   const ch: CampaignHour = { cp, c, rt, search: [], shop: [], media: [], costSearch: 0, costShop: 0, costMedia: 0, bc };
   if (share <= 0) return ch;
   const ladders = plan.field.ladders;
-  const partnerMult = cp.partners ? 1 + AUCTION.partners.volume * AUCTION.partners.ctr * AUCTION.partners.cpc : 1;
+  const partnerMult = cp.partners ? 1 + cp.channels.partnerScale * AUCTION.partners.volume * AUCTION.partners.ctr * AUCTION.partners.cpc : 1;
   for (const u of cp.units) {
     const ladder: Ladder = ladders[u.tier]!;
     const se: SearchExp = { u, devs: [] };
@@ -376,7 +376,7 @@ function expectCampaign(state: SimState, plan: CustomerPlan, cp: CampaignPlan, c
     const mshare = Math.sqrt(share / (1 / 24)) / 24 * sched.f; // media demand is flatter than search
     const b = cp.bidding;
     for (const u of cp.media.units) {
-      const supply = u.capDaily * mshare;
+      const supply = u.capDaily * mshare * (u.channel === "DISPLAY" ? cp.channels.displayScale : 1);
       if (supply <= 0) continue;
       let win = 0.85;
       let cpm = u.cpm * plan.cpcIndex;
@@ -409,6 +409,14 @@ function expectCampaign(state: SimState, plan: CustomerPlan, cp: CampaignPlan, c
       const cost = cp.strategy === "CPV" ? views * cpv : (impr * cpm) / 1000;
       ch.media.push({ u, impr, cpm, cost, views, cpv });
       ch.costMedia += cost;
+    }
+    const cap = cp.channels.displayCapDaily;
+    if (cap !== null) {
+      const onDisplay = ch.media.filter((e) => e.u.channel === "DISPLAY");
+      const spend = onDisplay.reduce((a, e) => a + e.cost, 0);
+      const f = spend > cap * mshare ? (cap * mshare) / spend : 1;
+      for (const e of onDisplay) Object.assign(e, { impr: e.impr * f, cost: e.cost * f, views: e.views * f });
+      ch.costMedia -= spend * (1 - f);
     }
   }
   return ch;
@@ -600,8 +608,8 @@ function realizeCampaign(_state: SimState, plan: CustomerPlan, ch: CampaignHour,
     rt.t.absImpr += uv[I.abs_top_impressions]!;
   }
   // Search partners (add-on traffic with lower CTR and CPC)
-  if (cp.partners && sNet[I.impressions]! > 0) {
-    const pi = rng.binomial(Math.round(sNet[I.impressions]! * AUCTION.partners.volume * 2), 0.5);
+  if (cp.partners && cp.channels.partnerScale > 0 && sNet[I.impressions]! > 0) {
+    const pi = rng.binomial(Math.round(sNet[I.impressions]! * cp.channels.partnerScale * AUCTION.partners.volume * 2), 0.5);
     const avgCpc = sNet[I.spend]! / Math.max(1, sNet[I.clicks]!);
     const ctr = (sNet[I.clicks]! / Math.max(1, sNet[I.impressions]!)) * AUCTION.partners.ctr;
     const pc = rng.binomial(pi, clamp(ctr, 0, 0.5));

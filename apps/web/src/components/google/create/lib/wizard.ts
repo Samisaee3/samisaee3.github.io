@@ -205,6 +205,7 @@ export interface DemandGenChannels {
 export const ALL_DEVICES: GoogleDeviceTargeting = { devices: [], operatingSystems: [], brands: [], networks: [] };
 const limitsDevices = (t: GoogleDeviceTargeting) => t.devices.length + t.operatingSystems.length + t.brands.length + t.networks.length > 0;
 
+export interface ChannelsDraft { partners: { low: boolean; percent: string }; display: { low: boolean; percent: string } }
 export interface WizardDraft {
   version: 1;
   objective: GoogleObjective | null;
@@ -231,6 +232,8 @@ export interface WizardDraft {
   targetCpc: string;
   portfolioId: string | null;
   // Settings
+  /** Campaign settings only: null = account default (every channel High). */
+  channels: ChannelsDraft | null;
   networks: { search: boolean; partners: boolean; display: boolean };
   locationPreset: LocationPreset;
   locations: LocationSelection[];
@@ -412,6 +415,7 @@ export function initialDraft(opts: { today: string; website?: string; businessNa
     targetCpv: "",
     targetCpc: "",
     portfolioId: null,
+    channels: null,
     networks: { search: true, partners: true, display: true },
     locationPreset: jordan ? (jordan.type === "Country" ? "JO" : "CUSTOM") : "US",
     locations: jordan && jordan.type !== "Country" ? [{ id: jordan.id, name: jordan.canonicalName, negative: false }] : [],

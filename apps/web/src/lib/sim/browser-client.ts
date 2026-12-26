@@ -42,6 +42,8 @@ export class BrowserClient implements SimClient {
   private saving: Promise<void> = Promise.resolve();
   /** Latest state not yet written (writes coalesce to the newest state). */
   private pending: SimState | null = null;
+  /** Latest state not yet confirmed in IndexedDB: `pending`, or one whose write is still running. */
+  private unsaved: SimState | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private firstPendingAt = 0;
   private flushHooked = false;
@@ -82,6 +84,7 @@ export class BrowserClient implements SimClient {
     this.hookFlush();
     if (!this.pending) this.firstPendingAt = Date.now();
     this.pending = s;
+    this.unsaved = s;
     if (this.timer) clearTimeout(this.timer);
     const wait = Math.max(0, Math.min(SAVE_DEBOUNCE_MS, this.firstPendingAt + SAVE_MAX_WAIT_MS - Date.now()));
     this.timer = setTimeout(() => void this.flush(), wait);
@@ -96,7 +99,9 @@ export class BrowserClient implements SimClient {
         [CURRENT_KEY, s.id],
       ]);
       if (this.status.saveError) this.setStatus({ saveError: null });
-      clearJournal(s.id);
+      // An older write finishing late must not drop the copy of a newer state.
+      if (this.unsaved === s) this.unsaved = null;
+      if (!this.unsaved) clearJournal(s.id);
     } catch (e) {
       console.error(e);
       const quota = isQuotaError(e);
@@ -136,10 +141,11 @@ export class BrowserClient implements SimClient {
       clearTimeout(this.timer);
       this.timer = null;
     }
+    // Also when nothing is pending but a write is running: the page can go away before that write commits.
+    if (this.unsaved) writeJournal(this.unsaved);
     const next = this.pending;
     if (!next) return;
     this.pending = null;
-    writeJournal(next);
     const w = this.write(next);
     this.saving = this.saving.then(() => w);
   }

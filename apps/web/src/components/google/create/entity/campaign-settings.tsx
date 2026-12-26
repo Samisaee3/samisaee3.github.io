@@ -6,15 +6,50 @@
 
 import { useMemo, useState } from "react";
 import { toast } from "@/components/ui/toast";
-import { GBanner, GButton, GCard, GCheckbox, GEmpty, GField, GLinkButton, GPage, GSelect, GSpinner, GTextField, StatusDot } from "../ui";
+import { GBanner, GButton, GCard, GCheckbox, GEmpty, GField, GLinkButton, GPage, GPanel, GSelect, GSpinner, GTextField, StatusDot } from "../ui";
 import { useGHref, useGRun, useGoogle, useParam, type GoogleContext } from "../hooks";
 import { CAMPAIGN_TYPES, LOCAL_SERVICES, campaignPrimaryStatus } from "../lib/engine";
 import { campaignSettingsCommands, campaignToDraft } from "../lib/convert";
-import { validateDraft, type WizardDraft } from "../lib/wizard";
+import { validateDraft, type ChannelsDraft, type WizardDraft } from "../lib/wizard";
 import { BiddingStep, BudgetStep } from "../wizard/step-setup";
 import { AiMaxStep, SettingsStep } from "../wizard/steps";
 import { NoAccount } from "../wizard/campaign-wizard";
 
+
+const NO_CHANNELS: ChannelsDraft = { partners: { low: false, percent: "" }, display: { low: false, percent: "" } };
+
+/** Settings > Channel Prioritization (support.google.com/google-ads/answer/18385152). */
+function ChannelPrioritization({ d, set, google }: { d: WizardDraft; set: (p: Partial<WizardDraft>) => void; google: string }) {
+  const v = d.channels ?? NO_CHANNELS;
+  const rows = [
+    { key: "partners", label: "Google search partners" },
+    { key: "display", label: "Google Display Network" },
+  ] as const;
+  return (
+    <GCard padded={false}>
+      <GPanel title="Channel Prioritization" summary={!d.channels ? "Account default: all channels High" : rows.map((r) => `${r.label}: ${v[r.key].low ? "Low" : "High"}`).join(", ")}>
+        <p className="mb-3 text-sm text-(--g-text-2)">High priority channels spend first. Low priority channels get what&apos;s left, and can have a daily limit as a percentage of your average daily budget. The limit is best effort, and 0% means no spend.</p>
+        <GCheckbox checked={!!d.channels} onChange={(on) => set({ channels: on ? NO_CHANNELS : null })} label="Use campaign-level settings" />
+        {d.channels && (
+          <ul className="mt-3 space-y-3">
+            <li className="text-sm">{google}: High</li>
+            {rows.map((r) => {
+              const x = v[r.key];
+              const bad = x.low && x.percent.trim() !== "" && !(Number(x.percent) >= 0 && Number(x.percent) <= 100);
+              return (
+                <li key={r.key} className="grid gap-3 sm:grid-cols-[14rem_10rem_minmax(0,14rem)] sm:items-start">
+                  <span className="pt-2 text-sm">{r.label}</span>
+                  <GSelect aria-label={`${r.label} priority`} value={x.low ? "LOW" : "HIGH"} onChange={(e) => set({ channels: { ...v, [r.key]: { ...x, low: e.target.value === "LOW" } } })} options={[{ value: "HIGH", label: "High" }, { value: "LOW", label: "Low" }]} />
+                  {x.low && <GTextField label={`${r.label}: daily budget allocation (%)`} optional value={x.percent} onChange={(t) => set({ channels: { ...v, [r.key]: { ...x, percent: t } } })} double={false} error={bad ? "Enter a number from 0 to 100" : undefined} />}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </GPanel>
+    </GCard>
+  );
+}
 
 export function CampaignSettingsPage() {
   const ctx = useGoogle();
@@ -75,6 +110,7 @@ export function CampaignSettingsForm({ ctx, campaignId, onDone, compact }: { ctx
   const cmds = campaignSettingsCommands(c, initial, d, ctx.g);
   const save = async () => {
     setErr(null);
+    if (d.channels && [d.channels.partners, d.channels.display].some((x) => x.low && x.percent.trim() !== "" && !(Number(x.percent) >= 0 && Number(x.percent) <= 100))) return setErr("Channel Prioritization: enter a percentage from 0 to 100.");
     if (issues.some((i) => i.severity === "error")) return setErr(issues.find((i) => i.severity === "error")!.message);
     setSaving(true);
     for (const cmd of cmds) {
@@ -121,6 +157,7 @@ export function CampaignSettingsForm({ ctx, campaignId, onDone, compact }: { ctx
         <BudgetStep d={d} set={(p) => set(p.budgetMode && p.budgetMode !== initial.budgetMode && (p.budgetMode === "TOTAL" || initial.budgetMode === "TOTAL") ? { ...p, budgetMode: initial.budgetMode } : p)} ctx={ctx} issues={issues} />
         {initial.budgetMode === "SHARED" && d.budgetMode === "DAILY" && <GBanner tone="info">This campaign will get its own average daily budget and stop sharing &quot;{ctx.g.budgets[initial.sharedBudgetId ?? ""]?.name ?? "the shared budget"}&quot;.</GBanner>}
         {initial.budgetMode === "TOTAL" && <p className="text-xs text-(--g-text-2)">You can&apos;t switch between a daily budget and a campaign total budget after the campaign is created.</p>}
+        {(c.type === "SEARCH" || c.type === "PERFORMANCE_MAX") && initial.budgetMode !== "TOTAL" && <ChannelPrioritization d={d} set={set} google={c.type === "SEARCH" ? "Google Search" : "Google channels"} />}
         <SettingsStep d={d} set={set} ctx={ctx} issues={issues} />
       </fieldset>
       {err && <GBanner tone="error" title="Your changes weren't saved">{err}</GBanner>}

@@ -14,7 +14,7 @@ import {
   type RsaDescriptionPin,
   type Brand,
 } from "./engine.ts";
-import { biddingPayload, emptyAssetGroup, emptyCreative, expandSchedule, initialDraft, locationsPayload, defaultCreativeFormat, type AssetGroupDraft, type CreativeDraft, type RsaDraft, type SchedulePeriod, type WizardDraft } from "./wizard.ts";
+import { biddingPayload, emptyAssetGroup, emptyCreative, expandSchedule, initialDraft, locationsPayload, defaultCreativeFormat, type AssetGroupDraft, type CreativeDraft, type RsaDraft, type SchedulePeriod, type ChannelsDraft, type WizardDraft } from "./wizard.ts";
 import type { ImageChoice, VideoChoice } from "./images.ts";
 import { fieldForDimensions } from "./images.ts";
 
@@ -173,6 +173,7 @@ export function campaignToDraft(c: GoogleCampaign, g: GoogleState, today: string
     targetCpv: money(b.targetCpv),
     targetCpc: money(b.targetCpc),
     portfolioId: b.portfolioId,
+    channels: channelsDraft(c),
     networks: { search: c.networkSettings.targetGoogleSearch, partners: c.networkSettings.targetSearchNetwork, display: c.networkSettings.targetContentNetwork },
     locationPreset: preset,
     locations: [...[...(preset === "CUSTOM" ? locs.filter((l) => !l.negative) : []), ...locs.filter((l) => l.negative)].map((l) => ({ id: l.id, name: name(l.id), negative: l.negative })), ...near],
@@ -211,6 +212,13 @@ export function campaignToDraft(c: GoogleCampaign, g: GoogleState, today: string
   };
 }
 
+type ChannelRow = ChannelsDraft["partners"];
+const channelValue = (x: ChannelRow) => ({ priority: x.low ? "LOW" : "HIGH", dailyAllocationPercent: x.low && x.percent.trim() !== "" ? Number(x.percent) : null });
+function channelsDraft(c: GoogleCampaign): ChannelsDraft | null {
+  const row = (x: { priority: string; dailyAllocationPercent: number | null }): ChannelRow => ({ low: x.priority === "LOW", percent: x.dailyAllocationPercent === null ? "" : String(x.dailyAllocationPercent) });
+  return c.channelPriorities ? { partners: row(c.channelPriorities.searchPartners), display: row(c.channelPriorities.display) } : null;
+}
+
 const lines = (t: string) => t.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
 const urlRules = (t: string) => lines(t).map((v) => (/^https?:\/\//i.test(v) ? { kind: "URL_EQUALS" as const, value: v } : { kind: "URL_CONTAINS" as const, value: v }));
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -224,6 +232,8 @@ export function campaignSettingsCommands(c: GoogleCampaign, before: WizardDraft,
   if (before.endDate !== after.endDate) upd.endDate = after.endDate;
   if (!same(before.networks, after.networks) && (c.type === "SEARCH" || c.type === "SHOPPING"))
     upd.networkSettings = { ...c.networkSettings, targetSearchNetwork: after.networks.partners, targetContentNetwork: c.type === "SEARCH" ? after.networks.display : c.networkSettings.targetContentNetwork };
+  if (!same(before.channels, after.channels))
+    upd.channelPriorities = after.channels && { searchPartners: channelValue(after.channels.partners), display: channelValue(after.channels.display) };
   if (!same(before.videoNetworks, after.videoNetworks) && c.type === "VIDEO") upd.video = { ...c.video, networks: after.videoNetworks };
   if (before.geoTargetType !== after.geoTargetType) upd.geoTargetTypeSetting = { positiveGeoTargetType: after.geoTargetType, negativeGeoTargetType: "PRESENCE" };
   if (before.trackingTemplate !== after.trackingTemplate) upd.trackingTemplate = after.trackingTemplate.trim() || null;
