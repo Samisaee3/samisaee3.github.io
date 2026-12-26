@@ -129,3 +129,10 @@ node scripts/spec-coverage.mjs --google gads-src --meta meta-spec > docs/COVERAG
 ## 6. رسالة جاهزة لـCodex
 
 > اقرأ AGENTS.md وdocs/CODEX_PLAN.md كاملين. ابدأ بالمهمة (أ) فقط. قبل الكود: افتح المراجع الرسمية واكتب لي ما ستضيفه في خمسة أسطر. بعدها نفّذ، وشغّل كل الفحوص المكتوبة في AGENTS.md، وأعطني نتائجها الفعلية ولقطة شاشة من المنصة وما لم تختبره. لا تبنِ صفحة جانبية، ولا تربط حسابات، ولا تنفق.
+
+## من مراجعة ChatGPT للموقع المنشور (2026-12-26)
+
+- **أولوية القنوات وتوزيع الميزانية (غير موجودة، الأولى بالتنفيذ).** أعلنتها Google في 2026-10-14 وبدأ إتاحتها في 2026-10-15 لحملات Search وShopping وPerformance Max وDemand Gen. المرجع: https://support.google.com/google-ads/answer/18385152 . المؤكد من ملخص الصفحة الرسمية: لكل قناة أولوية High أو Low، وتوزيع الميزانية غير مدعوم في Demand Gen. **اقرأ الصفحة كاملة قبل البناء**: لم تُقرأ كاملة هنا. نقاط البدء: `CampaignPlan.partners` و`displayExpansion` في `google/delivery/plan.ts`، وصرف الشركاء في `delivery/serve.ts`، وDisplay Expansion في `delivery/media.ts`
+- **تقرير AI Max الموحد:** أعلنته Google في 2026-09-23 ولم يُتح عند الإعلان (https://blog.google/products/ads-commerce/ai-max-language-reporting-features/). تأكد من إتاحته وشكله قبل تقليده
+- **اكتشاف الجمهور بالذكاء الاصطناعي في Meta:** ذكره ChatGPT بتاريخ 2026-10-06 ولم نتحقق منه من صفحة Meta
+- **سيناريوهات Learn ما زالت بالإنجليزية:** ترجمتها تفيد المبتدئ العربي

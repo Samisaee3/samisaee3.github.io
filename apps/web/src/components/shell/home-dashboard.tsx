@@ -93,9 +93,14 @@ export function HomeDashboard() {
               title="No ad accounts yet"
               description="Pick a brand and some paper money. It takes under a minute."
               action={
-                <ButtonLink href="/onboarding" variant="primary">
-                  Set up workspace
-                </ButtonLink>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <ButtonLink href="/onboarding" variant="primary">
+                    Set up workspace
+                  </ButtonLink>
+                  <ButtonLink href="/start" lang="ar">
+                    ابدأ بالعربية
+                  </ButtonLink>
+                </div>
               }
             />
           ) : (

@@ -14,7 +14,8 @@ test("landing page and onboarding with a fictional brand", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Paperbid", exact: true })).toHaveAttribute("href", /fakepersonvm\/paperbid/);
   await shot(page, "01-landing");
   await page.locator("#start").click();
-  await expect(page).toHaveURL(/\/onboarding/);
+  await expect(page).toHaveURL(/\/start/);
+  await page.goto("/onboarding");
   await shot(page, "02-onboarding-brand", false);
   await onboard(page, "Brindlebowl", { chaos: "Realistic" });
   await shot(page, "03-onboarding-done");

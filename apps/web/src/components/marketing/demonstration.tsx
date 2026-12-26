@@ -34,6 +34,7 @@ export function Demonstration({ days }: { days: SampleDay[] }) {
           </div>
         ))}
       </dl>
+      <p className="pt-3 text-sm text-ps-ink-2">أرقام يولّدها المحاكي للتدريب، وليست من السوق الأردني ولا توقعاً لنتائجك.</p>
       <ol className="ps-tnum mt-2 h-72 overflow-y-auto" tabIndex={0} aria-label="نتائج الأيام">
         {[...rows].reverse().map((d) => (
           <li key={d.day} className="grid grid-cols-[4.5rem_5rem_1fr] items-baseline gap-3 border-b border-ps-rule py-2.5 text-[15px]">

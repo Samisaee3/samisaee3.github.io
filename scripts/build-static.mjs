@@ -26,11 +26,14 @@ const SIM = join(APP, "(sim)");
 if (!process.argv.includes("--skip-build")) {
   rmSync(site, { recursive: true, force: true });
   mkdirSync(site);
-  for (const f of ["src", "public", "package.json", "tsconfig.json", "next-env.d.ts"]) if (existsSync(join(web, f))) cpSync(join(web, f), join(site, f), { recursive: true });
+  for (const f of ["src", "public", "package.json", "tsconfig.json", "next-env.d.ts"]) if (existsSync(join(web, f))) cpSync(join(web, f), join(site, f), { recursive: true, filter: (x) => !/\.test\.tsx?$/.test(x) });
   if (existsSync(join(web, "node_modules"))) symlinkSync(join(web, "node_modules"), join(site, "node_modules"), "junction");
 
   // apps/* are npm workspaces, and two can't share a name.
-  writeFileSync(join(site, "package.json"), readFileSync(join(site, "package.json"), "utf8").replace('"@paperbid/web"', '"@paperbid/web-static"'));
+  // The copy is generated, so it has no tests of its own: `npm test` checks the source.
+  const pkg = JSON.parse(readFileSync(join(site, "package.json"), "utf8"));
+  delete pkg.scripts?.test;
+  writeFileSync(join(site, "package.json"), JSON.stringify({ ...pkg, name: "@paperbid/web-static" }, null, 2));
 
   // Server-only files.
   rmSync(join(APP, "api"), { recursive: true, force: true });

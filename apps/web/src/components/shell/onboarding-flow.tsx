@@ -164,7 +164,7 @@ export function OnboardingFlow() {
     <main className="ps-surface flex-1">
       <div className="mx-auto w-full max-w-[1080px] px-4 pb-16 pt-6 sm:px-6">
         <h1 className="ps-display text-2xl">Set up your business</h1>
-        <p className="mt-0.5 text-sm text-ps-ink-3">Hamla Lab creates one simulated Meta ad account and one Google Ads account for the business you choose.</p>
+        <p className="mt-0.5 text-sm text-ps-ink-3">Hamla Lab creates one simulated Meta ad account and one Google Ads account for the business you choose. <Link href="/start" lang="ar" className="ps-focus rounded font-semibold text-ps-primary hover:underline">ابدأ بالعربية</Link></p>
 
         <div className="mt-5 grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-lg border border-ps-rule bg-ps-card shadow-[0_1px_2px_rgb(29_33_41/0.06)] lg:grid-cols-[15rem_minmax(0,1fr)]">
           <ol className="flex gap-4 overflow-x-auto border-b border-ps-rule bg-ps-paper/50 px-4 py-3 lg:flex-col lg:gap-1 lg:border-b-0 lg:border-r lg:px-3 lg:py-4" aria-label="Setup steps">

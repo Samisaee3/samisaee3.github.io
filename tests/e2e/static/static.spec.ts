@@ -15,7 +15,7 @@ test("landing page: demo runs, start opens setup, no sideways scroll on a phone"
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await shot(page, "static-landing-phone");
   await page.getByRole("link", { name: "ابدأ الآن" }).click();
-  await expect(page).toHaveURL(/\/onboarding/);
+  await expect(page).toHaveURL(/\/start/);
   errs.assertNone();
 });
 

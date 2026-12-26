@@ -1,6 +1,6 @@
 // Arabic learning tools: click-through lessons that tick themselves, combined segments, the SEO lab and the content planner.
 import { test, expect } from "./fixtures.ts";
-import { shot, watchErrors } from "./helpers.ts";
+import { readState, shot, watchErrors } from "./helpers.ts";
 import { ownBusiness } from "./jordan-helpers.ts";
 
 test("a lesson follows the learner, points at the control and ticks a step when the account changes", async ({ page }) => {
@@ -87,5 +87,30 @@ test("content planner: checks a post per network, keeps it on the calendar and e
   await shot(page, "planner");
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "CSV" }).click()]);
   expect(file.suggestedFilename()).toBe("content-plan.csv");
+  errs.assertNone();
+});
+
+test("Arabic start: one press gives a Jordan business with both accounts and opens the first lesson; earlier work stays", async ({ page }) => {
+  const errs = watchErrors(page);
+  await page.goto("/start");
+  await page.getByRole("button", { name: "ابدأ: عيادة أسنان" }).click();
+  await expect(page.getByRole("heading", { name: "جاهز: عيادة أسنان" })).toBeVisible({ timeout: 30_000 });
+  await shot(page, "jordan-quick-start");
+  type S = { id: string; brands: Record<string, { name: string }>; accounts: Record<string, { platform: string; balance: number; timezone?: string }> };
+  const first = await readState<S>(page);
+  expect(Object.values(first.accounts).map((a) => [a.platform, a.balance]).sort()).toEqual([["google", 5000], ["meta", 5000]]);
+  await page.getByRole("button", { name: "ابدأ الدرس الأول" }).click();
+  await expect(page).toHaveURL(/\/google\/aw\/campaigns\/new/);
+  await expect(page.getByText("بنية الحساب: حملة ثم مجموعة ثم إعلان").first()).toBeVisible();
+  // Back inside the app, not a reload: the test world restarts its fixed random numbers on every load, which would repeat the id.
+  await page.goBack();
+  await page.getByRole("button", { name: "ابدأ: متجر عطور" }).click();
+  await expect(page.getByRole("heading", { name: "جاهز: متجر عطور" })).toBeVisible({ timeout: 30_000 });
+  expect((await readState<S>(page)).id).not.toBe(first.id);
+  const kept = await page.evaluate((id) => new Promise<boolean>((ok) => {
+    const o = indexedDB.open("keyval-store");
+    o.onsuccess = () => { const r = o.result.transaction("keyval").objectStore("keyval").get(`paperbid:ws:${id}`); r.onsuccess = () => ok(!!r.result); };
+  }), first.id);
+  expect(kept, "the first workspace is still saved").toBe(true);
   errs.assertNone();
 });

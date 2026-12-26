@@ -7,7 +7,7 @@ export function StartButton({ id }: { id?: string }) {
   const state = useSimState();
   const setUp = !!state && Object.keys(state.accounts).length > 0;
   return (
-    <ButtonLink id={id} href={setUp ? "/home" : "/onboarding"} variant="primary" size="lg">
+    <ButtonLink id={id} href={setUp ? "/home" : "/start"} variant="primary" size="lg">
       {setUp ? "أكمل من حيث توقفت" : "ابدأ الآن"}
     </ButtonLink>
   );
