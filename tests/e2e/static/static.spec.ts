@@ -54,3 +54,17 @@ test("an unknown address says so, and inline scripts that aren't the page's own 
   });
   expect(ran).toBe(0);
 });
+
+test("pages opened before keep working without internet", async ({ page, context }) => {
+  await ownBusiness(page);
+  await page.goto("/google/aw/campaigns");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+  // The worker starts after the first load, so load once more through it.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Campaigns" }).first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Campaigns" }).first()).toBeVisible();
+  await context.setOffline(false);
+});

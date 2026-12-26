@@ -194,3 +194,57 @@ test("billing, settings and assets payloads used by the setup pages", () => {
   okRun("meta.business.createBlockList", { businessId, name: "Games", domains: ["games.example"] });
   okRun("account.addFunds", { accountId: w.accountId, amount: 250 });
 });
+
+test("every switch in the campaign editor, flipped on its own, saves and then publishes or is explained before publishing", () => {
+  type Level = "campaign" | "adset" | "ad";
+  const switches = (o: object, at: string[] = []): string[][] => Object.entries(o).flatMap(([k, v]) => (typeof v === "boolean" ? [[...at, k]] : v && typeof v === "object" && !Array.isArray(v) ? switches(v, [...at, k]) : []));
+  const failed: string[] = [];
+  let published = 0;
+  for (const objective of ["OUTCOME_TRAFFIC", "OUTCOME_AWARENESS", "OUTCOME_ENGAGEMENT", "OUTCOME_SALES"]) {
+    const w = setup();
+    const brand = w.s.brands[w.s.accounts[w.accountId]!.brandId]!;
+    const img = brand.creatives!.images[0]!;
+    const up = w.run("meta.media.uploadImage", { accountId: w.accountId, name: "a", src: img.path, width: img.width, height: img.height, bytes: 180_000 });
+    const businessId = w.s.meta.accounts[w.accountId]!.businessId;
+    const ds = w.run("meta.dataset.create", { businessId, name: "D", websiteUrl: "https://northloop.example", accountIds: [w.accountId] });
+    const datasetId = (ds.data as { id: string }).id;
+    w.run("meta.dataset.setupConnection", { datasetId, method: "pixel", detail: "https://northloop.example" });
+    const r = w.run("meta.campaign.createWithChildren", dialogPayload(w.accountId, objective, false));
+    assert.ok(r.ok, r.error?.message);
+    const { campaignId, adSetId, adId } = r.data as { campaignId: string; adSetId: string; adId: string };
+    if (objective === "OUTCOME_SALES") w.run("meta.adset.update", { adSetId, changes: { conversionEvent: { datasetId, appId: null, eventName: "Purchase", customConversionId: null } }, asDraft: true });
+    const c0 = withDraft(w.s.meta.ads[adId]!).creative;
+    w.run("meta.ad.update", { adId, changes: sanitizeChanges("ad", { creative: { ...c0, media: [{ kind: "image", id: (up.data as { hash: string }).hash }], primaryTexts: ["Text"], headlines: ["Sale"], destination: { ...c0.destination, type: "WEBSITE", url: "https://northloop.example/sale" } } }), asDraft: true });
+    const base = w.s;
+    const ids = treeIds(base, campaignId);
+    const publish = (s: SimState) => apply(s, { type: "meta.drafts.publish", payload: { accountId: w.accountId, ids: ids.map((i) => i.id) }, actor: "user" });
+    const clean = (s: SimState) => validateEntities(s, w.accountId, ids).items.every((i) => !i.errors.length);
+    assert.ok(clean(base) && publish(base).ok, `${objective}: ${JSON.stringify(validateEntities(base, w.accountId, ids).items.flatMap((i) => i.errors))}`);
+    const entities: Array<[Level, string, string, object]> = [
+      ["campaign", "meta.campaign.update", "campaignId", withDraft(base.meta.campaigns[campaignId]!)],
+      ["adset", "meta.adset.update", "adSetId", withDraft(base.meta.adSets[adSetId]!)],
+      ["ad", "meta.ad.update", "adId", withDraft(base.meta.ads[adId]!)],
+    ];
+    for (const [level, type, key, entity] of entities)
+      for (const path of switches(entity)) {
+        if (/^(isDraft|delivery|review|learning|draft|serving|advantagePlusSetup)\b/.test(path[0]!)) continue; // not settings
+        const next = structuredClone(entity) as Record<string, unknown>;
+        let at = next;
+        for (const k of path.slice(0, -1)) at = at[k] as Record<string, unknown>;
+        at[path.at(-1)!] = !at[path.at(-1)!];
+        const id = level === "campaign" ? campaignId : level === "adset" ? adSetId : adId;
+        const saved = apply(base, { type, payload: { [key]: id, changes: sanitizeChanges(level, { [path[0]!]: next[path[0]!] }), asDraft: true }, actor: "user" });
+        const name = `${objective} ${level} ${path.join(".")}`;
+        if (!saved.ok) {
+          failed.push(`${name} (saving): ${saved.error?.message}`);
+          continue;
+        }
+        if (!clean(saved.state)) continue;
+        const p = publish(saved.state);
+        published++;
+        if (!p.ok) failed.push(`${name}: ${p.error?.message}`);
+      }
+  }
+  assert.deepEqual(failed, []);
+  assert.ok(published > 60, String(published));
+});

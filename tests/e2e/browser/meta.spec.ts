@@ -7,9 +7,11 @@ import { fastForward, onboard, readState, shot, watchErrors } from "./helpers.ts
 test("landing page and onboarding with a fictional brand", async ({ page }) => {
   const errs = watchErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("sandbox");
-  await expect(page.getByText(/not affiliated with, endorsed by or sponsored by Meta Platforms/).first()).toBeVisible();
-  await expect(page.getByText(/Paper money only/).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("قبل أن تدفع");
+  // This fork's own Arabic landing page: independence, no real money, and credit to the original project.
+  await expect(page.getByText(/لا علاقة لها بشركتي Google وMeta/)).toBeVisible();
+  await expect(page.getByText(/لا تصرف مالاً ولا تنشر إعلانات/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Paperbid", exact: true })).toHaveAttribute("href", /fakepersonvm\/paperbid/);
   await shot(page, "01-landing");
   await page.locator("#start").click();
   await expect(page).toHaveURL(/\/onboarding/);

@@ -153,6 +153,8 @@ export class BrowserClient implements SimClient {
     if (this.flushHooked || typeof window === "undefined") return;
     this.flushHooked = true;
     const now = () => void this.flushUnloading();
+    // Ask the browser not to clear this site's storage when the disk fills up: workspaces exist nowhere else.
+    void navigator.storage?.persist?.().catch(() => false);
     window.addEventListener("pagehide", now);
     window.addEventListener("beforeunload", now);
     document.addEventListener("visibilitychange", () => {

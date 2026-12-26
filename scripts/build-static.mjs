@@ -175,7 +175,7 @@ export function ReportEditorRoute() {
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 // Matches the address of an id page and rewrites its id to "_".
 const MAP = String.raw`(function(p){return p.replace(/^(\/meta\/(?:instant_forms|adsmanager\/reporting|experiments|events_manager\/datasets|commerce\/catalogs)\/)([^\/.]+)(?=[\/.]|$)/,function(m,a,id){return id==="new"?m:a+"_"})})`;
-const BOOT = `(function(){var map=${MAP},q=new URLSearchParams(location.search),to=q.get("__at");if(to&&to.charAt(0)==="/"&&to.charAt(1)!=="/")history.replaceState(null,"",to);var f=window.fetch;window.fetch=function(i,o){try{var u=new URL(typeof i==="string"||i instanceof URL?i:i.url,location.href);if(u.origin===location.origin){var p=map(u.pathname);if(p!==u.pathname){u.pathname=p;i=typeof i==="string"||i instanceof URL?u.href:new Request(u.href,i)}}}catch(e){}return f.call(this,i,o)}})();`;
+const BOOT = `(function(){var map=${MAP},q=new URLSearchParams(location.search),to=q.get("__at");if(to&&to.charAt(0)==="/"&&to.charAt(1)!=="/")history.replaceState(null,"",to);var f=window.fetch;window.fetch=function(i,o){try{var u=new URL(typeof i==="string"||i instanceof URL?i:i.url,location.href);if(u.origin===location.origin){var p=map(u.pathname);if(p!==u.pathname){u.pathname=p;i=typeof i==="string"||i instanceof URL?u.href:new Request(u.href,i)}}}catch(e){}return f.call(this,i,o)};if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})})();`;
 const NOT_FOUND = `(function(){var map=${MAP},p=location.pathname.replace(/\\/$/,""),m=map(p);if(m!==p)location.replace(m+"?__at="+encodeURIComponent(p+location.search+location.hash))})();`;
 const hash = (s) => `'sha256-${createHash("sha256").update(s).digest("base64")}'`;
 let pages = 0;
@@ -192,6 +192,31 @@ for (const f of walk(out).filter((f) => f.endsWith(".html"))) {
   writeFileSync(f, html);
   pages++;
 }
+// Opened pages keep working without internet: files with a hash in their name never change, so they come from the cache;
+// everything else comes from the network first, and from the cache only when the network fails.
+writeFileSync(
+  join(out, "sw.js"),
+  `const CACHE = "site-v1";
+const map = ${MAP};
+const keep = (req, res) => { if (res.ok && res.type === "basic") { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {}); } return res; };
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin || e.request.headers.has("range")) return;
+  if (u.pathname.startsWith("/_next/static/")) return e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((x) => keep(e.request, x))));
+  e.respondWith(
+    fetch(e.request).then((r) => keep(e.request, r)).catch(async () => {
+      const hit = await caches.match(e.request, { ignoreSearch: true });
+      if (hit) return hit;
+      const page = map(u.pathname);
+      if (e.request.mode === "navigate" && page !== u.pathname) return Response.redirect(page + "?__at=" + encodeURIComponent(u.pathname + u.search), 302);
+      return Response.error();
+    }),
+  );
+});
+`,
+);
 writeFileSync(join(out, ".nojekyll"), "");
 const publicPages = ["/", "/learn", "/privacy", "/terms"];
 writeFileSync(join(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${url}/sitemap.xml\n`);
