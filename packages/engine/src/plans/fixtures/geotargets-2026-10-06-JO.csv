@@ -1,0 +1,139 @@
+Criteria ID,Name,Canonical Name,Parent ID,Country Code,Target Type,Status
+"1009022","Irbid","Irbid,Irbid Governorate,Jordan","9069823","JO","City",Active
+"2400","Jordan","Jordan","","JO","Country",Active
+"9069817","Jerash Governorate","Jerash Governorate,Jordan","2400","JO","Governorate",Active
+"9069818","Amman Governorate","Amman Governorate,Jordan","2400","JO","Governorate",Active
+"9069819","Balqa Governorate","Balqa Governorate,Jordan","2400","JO","Governorate",Active
+"9069820","Karak Governorate","Karak Governorate,Jordan","2400","JO","Governorate",Active
+"9069821","Tafilah Governorate","Tafilah Governorate,Jordan","2400","JO","Governorate",Active
+"9069822","Zarqa Governorate","Zarqa Governorate,Jordan","2400","JO","Governorate",Active
+"9069823","Irbid Governorate","Irbid Governorate,Jordan","2400","JO","Governorate",Active
+"9069824","Ajloun Governorate","Ajloun Governorate,Jordan","2400","JO","Governorate",Active
+"9069825","Aqaba Governorate","Aqaba Governorate,Jordan","2400","JO","Governorate",Active
+"9069826","Ma'an Governorate","Ma'an Governorate,Jordan","2400","JO","Governorate",Active
+"9069827","Mafraq Governorate","Mafraq Governorate,Jordan","2400","JO","Governorate",Active
+"9069828","Madaba Governorate","Madaba Governorate,Jordan","2400","JO","Governorate",Active
+"9197682","Amman","Amman,Amman Governorate,Jordan","9069818","JO","City",Active
+"9198395","Tla al-Ali","Tla al-Ali,Amman Governorate,Jordan","9069818","JO","District",Active
+"9199019","Wadi Al-Seer","Wadi Al-Seer,Amman Governorate,Jordan","9069818","JO","District",Active
+"9208456","Aqaba","Aqaba,Aqaba Governorate,Jordan","9069825","JO","City",Active
+"9211521","Al Tla'a Al Shamali","Al Tla'a Al Shamali,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9213231","Al Sena'a","Al Sena'a,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9213361","Tabarbour","Tabarbour,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9213437","Al Jama'a","Al Jama'a,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9213453","As-Salt","As-Salt,Balqa Governorate,Jordan","9069819","JO","City",Active
+"9215443","Russeifa","Russeifa,Zarqa Governorate,Jordan","9069822","JO","City",Active
+"9216574","Al Abdali","Al Abdali,Amman Governorate,Jordan","9069818","JO","District",Active
+"9217615","Al Sahabah","Al Sahabah,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9222228","Al Jubeiha","Al Jubeiha,Amman Governorate,Jordan","9069818","JO","District",Active
+"9222699","Zarqa Qasabah District","Zarqa Qasabah District,Zarqa Governorate,Jordan","9069822","JO","District",Active
+"9222893","Abdun Al Janobi","Abdun Al Janobi,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9223104","Rwaished District","Rwaished District,Mafraq Governorate,Jordan","9069827","JO","District",Active
+"9223500","Bierain Sub-District","Bierain Sub-District,Zarqa Governorate,Jordan","9069822","JO","District",Active
+"9223517","Ramtha District","Ramtha District,Irbid Governorate,Jordan","9069823","JO","District",Active
+"9223800","Al Mazar al Shamali","Al Mazar al Shamali,Irbid Governorate,Jordan","9069823","JO","District",Active
+"9223941","Sakhrah Sub-District","Sakhrah Sub-District,Ajloun Governorate,Jordan","9069824","JO","District",Active
+"9224152","Taybeh District","Taybeh District,Irbid Governorate,Jordan","9069823","JO","District",Active
+"9224365","Shobak Qasabah District","Shobak Qasabah District,Ma'an Governorate,Jordan","9069826","JO","District",Active
+"9224435","Al Rawda","Al Rawda,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9224636","Dieban District","Dieban District,Madaba Governorate,Jordan","9069828","JO","District",Active
+"9224827","Al Jizah","Al Jizah,Amman Governorate,Jordan","9069818","JO","District",Active
+"9225480","Uhod","Uhod,Amman Governorate,Jordan","9069818","JO","District",Active
+"9225722","Al Mansour","Al Mansour,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9225964","Bani Kinanah Department","Bani Kinanah Department,Irbid Governorate,Jordan","9069823","JO","District",Active
+"9226150","Petra District","Petra District,Ma'an Governorate,Jordan","9069826","JO","District",Active
+"9226645","Sahab District","Sahab District,Amman Governorate,Jordan","9069818","JO","District",Active
+"9227567","Al Rawabi","Al Rawabi,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9227724","Rihab Sub-District","Rihab Sub-District,Mafraq Governorate,Jordan","9069827","JO","District",Active
+"9228033","Kherbet Al-Souk","Kherbet Al-Souk,Amman Governorate,Jordan","9069818","JO","District",Active
+"9228064","Al-Nasr","Al-Nasr,Amman Governorate,Jordan","9069818","JO","District",Active
+"9228346","Zahran","Zahran,Amman Governorate,Jordan","9069818","JO","District",Active
+"9228691","Al Salehien","Al Salehien,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9228778","Madaba","Madaba,Madaba Governorate,Jordan","9069828","JO","City",Active
+"9229033","Al Sadiq","Al Sadiq,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9229533","Hosha Sub-District","Hosha Sub-District,Mafraq Governorate,Jordan","9069827","JO","District",Active
+"9229643","Badiah Shamaliyah Gharbiyah","Badiah Shamaliyah Gharbiyah,Mafraq Governorate,Jordan","9069827","JO","District",Active
+"9229958","Al-Kourah District","Al-Kourah District,Irbid Governorate,Jordan","9069823","JO","District",Active
+"9231825","Jrainah Sub-District","Jrainah Sub-District,Madaba Governorate,Jordan","9069828","JO","District",Active
+"9232217","Qasr District","Qasr District,Karak Governorate,Jordan","9069820","JO","District",Active
+"9232323","Diesah Sub-District","Diesah Sub-District,Aqaba Governorate,Jordan","9069825","JO","District",Active
+"9232658","Bal'ama Sub-District","Bal'ama Sub-District,Mafraq Governorate,Jordan","9069827","JO","District",Active
+"9233102","Aghwar Shamaliyah District","Aghwar Shamaliyah District,Irbid Governorate,Jordan","9069823","JO","District",Active
+"9233658","Aghwar Janoobiyah District","Aghwar Janoobiyah District,Karak Governorate,Jordan","9069820","JO","District",Active
+"9233660","Al Bayader","Al Bayader,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9233885","North Abdoun","North Abdoun,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9234566","Dair Alla District","Dair Alla District,Balqa Governorate,Jordan","9069819","JO","District",Active
+"9234822","Ajloun","Ajloun,Ajloun Governorate,Jordan","9069824","JO","City",Active
+"9234947","Bader Al-Jadeedah","Bader Al-Jadeedah,Amman Governorate,Jordan","9069818","JO","District",Active
+"9235082","Zayy Sub-District","Zayy Sub-District,Balqa Governorate,Jordan","9069819","JO","District",Active
+"9236056","Hasa District","Hasa District,Tafilah Governorate,Jordan","9069821","JO","District",Active
+"9236702","Mo'aab Sub-District","Mo'aab Sub-District,Karak Governorate,Jordan","9069820","JO","District",Active
+"9236976","Al Rahmanyeh","Al Rahmanyeh,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9238218","Irbid Qasabah District","Irbid Qasabah District,Irbid Governorate,Jordan","9069823","JO","District",Active
+"9238561","Al Quneitirah","Al Quneitirah,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9238939","Marj Al Hamam","Marj Al Hamam,Amman Governorate,Jordan","9069818","JO","District",Active
+"9239056","Qasabah at-Tafilah","Qasabah at-Tafilah,Tafilah Governorate,Jordan","9069821","JO","District",Active
+"9239556","Mlaih Sub-District","Mlaih Sub-District,Madaba Governorate,Jordan","9069828","JO","District",Active
+"9239792","Ajlun Qasabah District","Ajlun Qasabah District,Ajloun Governorate,Jordan","9069824","JO","District",Active
+"9240294","Al Mushatta","Al Mushatta,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9240337","Abu Nseir","Abu Nseir,Amman Governorate,Jordan","9069818","JO","District",Active
+"9240368","Muaqqar District","Muaqqar District,Amman Governorate,Jordan","9069818","JO","District",Active
+"9241555","Al Yasmin","Al Yasmin,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9241775","Ras al-Ain","Ras al-Ain,Amman Governorate,Jordan","9069818","JO","District",Active
+"9241880","Borma Sub-District","Borma Sub-District,Jerash Governorate,Jordan","9069817","JO","District",Active
+"9241980","Dhlail Sub-District","Dhlail Sub-District,Zarqa Governorate,Jordan","9069822","JO","District",Active
+"9242034","Basman","Basman,Amman Governorate,Jordan","9069818","JO","District",Active
+"9242132","Na'our","Na'our,Amman Governorate,Jordan","9069818","JO","District",Active
+"9242443","Khaldiyah Sub-District","Khaldiyah Sub-District,Mafraq Governorate,Jordan","9069827","JO","District",Active
+"9242521","Huseiniya District","Huseiniya District,Ma'an Governorate,Jordan","9069826","JO","District",Active
+"9243547","Al Jizah","Al Jizah,Al Jizah,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9243550","Marka","Marka,Amman Governorate,Jordan","9069818","JO","District",Active
+"9243692","Al Batrawi","Al Batrawi,Zarqa Governorate,Jordan","9069822","JO","Neighborhood",Active
+"9243715","Shoonah Janoobiah District","Shoonah Janoobiah District,Balqa Governorate,Jordan","9069819","JO","District",Active
+"9244082","Al-Muwaqqar","Al-Muwaqqar,Amman Governorate,Jordan","9069818","JO","District",Active
+"9244471","Sahab","Sahab,Amman Governorate,Jordan","9069818","JO","District",Active
+"9245480","Ma'an","Ma'an,Ma'an Governorate,Jordan","9069826","JO","City",Active
+"9246012","Bader","Bader,Amman Governorate,Jordan","9069818","JO","District",Active
+"9246114","Jarash Qasabah District","Jarash Qasabah District,Jerash Governorate,Jordan","9069817","JO","District",Active
+"9246723","Al Ardha Sub-District","Al Ardha Sub-District,Balqa Governorate,Jordan","9069819","JO","District",Active
+"9246926","Al Muqabalayn","Al Muqabalayn,Amman Governorate,Jordan","9069818","JO","District",Active
+"9247168","Um Al-Rasas Sub-District","Um Al-Rasas Sub-District,Amman Governorate,Jordan","9069818","JO","District",Active
+"9247211","Madaba Qasabah District","Madaba Qasabah District,Madaba Governorate,Jordan","9069828","JO","District",Active
+"9247391","Orjan SubDistrict","Orjan SubDistrict,Ajloun Governorate,Jordan","9069824","JO","District",Active
+"9247744","Al-Karak","Al-Karak,Karak Governorate,Jordan","9069820","JO","City",Active
+"9249189","Sama Serhan District","Sama Serhan District,Mafraq Governorate,Jordan","9069827","JO","District",Active
+"9249410","Ar-Ramtha","Ar-Ramtha,Irbid Governorate,Jordan","9069823","JO","City",Active
+"9250050","Qatraneh District","Qatraneh District,Karak Governorate,Jordan","9069820","JO","District",Active
+"9250510","Mafraq Qasabah District","Mafraq Qasabah District,Mafraq Governorate,Jordan","9069827","JO","District",Active
+"9251288","Ash Shumaysani","Ash Shumaysani,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9251486","Al Muqabalayn","Al Muqabalayn,Al Muqabalayn,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9252917","Jizah District","Jizah District,Amman Governorate,Jordan","9069818","JO","District",Active
+"9253336","Faisaliah Sub-District","Faisaliah Sub-District,Madaba Governorate,Jordan","9069828","JO","District",Active
+"9253767","Greater Amman Municipality","Greater Amman Municipality,Amman Governorate,Jordan","9069818","JO","Municipality",Active
+"9254095","Mazar Janoobee District","Mazar Janoobee District,Karak Governorate,Jordan","9069820","JO","District",Active
+"9254119","Karak Qasabah District","Karak Qasabah District,Karak Governorate,Jordan","9069820","JO","District",Active
+"9254362","Al Hashmi Al Shamali","Al Hashmi Al Shamali,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9254780","Ghawr Almazra'a Sub-District","Ghawr Almazra'a Sub-District,Karak Governorate,Jordan","9069820","JO","District",Active
+"9255316","Sweileh","Sweileh,Amman Governorate,Jordan","9069818","JO","District",Active
+"9256172","Al Shahid Al Shamali","Al Shahid Al Shamali,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9256182","Jadeed","Jadeed,Irbid Governorate,Jordan","9069823","JO","Neighborhood",Active
+"9256485","Areedh Sub-District","Areedh Sub-District,Madaba Governorate,Jordan","9069828","JO","District",Active
+"9256993","Husban & Um al Basateen","Husban & Um al Basateen,Amman Governorate,Jordan","9069818","JO","District",Active
+"9257142","Al Yarmouk","Al Yarmouk,Amman Governorate,Jordan","9069818","JO","District",Active
+"9257220","Tafilah","Tafilah,Tafilah Governorate,Jordan","9069821","JO","City",Active
+"9257528","Hamza","Hamza,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9257874","Tariq","Tariq,Amman Governorate,Jordan","9069818","JO","District",Active
+"9258052","Badiah Shamaliyah","Badiah Shamaliyah,Mafraq Governorate,Jordan","9069827","JO","District",Active
+"9258114","Al Qastal","Al Qastal,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9258757","Wastiyyah District","Wastiyyah District,Irbid Governorate,Jordan","9069823","JO","District",Active
+"9259114","Hashemiyah District","Hashemiyah District,Zarqa Governorate,Jordan","9069822","JO","District",Active
+"9259618","Kufranjah District","Kufranjah District,Ajloun Governorate,Jordan","9069824","JO","District",Active
+"9261178","Um Al-Jemal Sub-District","Um Al-Jemal Sub-District,Mafraq Governorate,Jordan","9069827","JO","District",Active
+"9261619","Ira & Yargha Sub-District","Ira & Yargha Sub-District,Balqa Governorate,Jordan","9069819","JO","District",Active
+"9261777","Bani Obeid District","Bani Obeid District,Irbid Governorate,Jordan","9069823","JO","District",Active
+"9262315","Al Tuneib","Al Tuneib,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9263135","Dabouq","Dabouq,Amman Governorate,Jordan","9069818","JO","Neighborhood",Active
+"9263259","Bsaira District","Bsaira District,Tafilah Governorate,Jordan","9069821","JO","District",Active
+"9263551","Maeen Sub-District","Maeen Sub-District,Madaba Governorate,Jordan","9069828","JO","District",Active
+"9263650","Quairah District","Quairah District,Aqaba Governorate,Jordan","9069825","JO","District",Active
+"9263797","Al-Quwaysimah","Al-Quwaysimah,Amman Governorate,Jordan","9069818","JO","District",Active

@@ -1,0 +1,12 @@
+{
+  "name": "مختبر الحملات | Hamla Lab",
+  "short_name": "مختبر الحملات",
+  "description": "تدرّب على إعلانات Google وMeta بلا مال حقيقي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/home",
+  "display": "standalone",
+  "background_color": "#f2f3f5",
+  "theme_color": "#1d2129",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

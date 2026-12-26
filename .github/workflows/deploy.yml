@@ -1,0 +1,79 @@
+# Tests the code, builds the public site as plain files and publishes it to GitHub Pages.
+# If any step fails, nothing is published and the last working version stays online.
+name: Test and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  SITE_URL: https://samisaee3.github.io
+
+jobs:
+  test:
+    name: Types, style and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  site:
+    name: Build and check the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:static
+      - run: npx playwright install --with-deps chromium
+      - name: Browser checks on the finished files
+        working-directory: tests/e2e
+        run: npx playwright test -c static.config.ts static/ jordan-experiments jordan-learn --workers 2
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: apps/web-static/out
+          include-hidden-files: true
+
+  publish:
+    name: Publish
+    needs: [test, site]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: The site answers
+        run: |
+          for p in / /home /google/aw/campaigns /meta/adsmanager/manage/campaigns /academy; do
+            curl -fsS --retry 10 --retry-delay 6 --retry-all-errors -o /dev/null -w "%{http_code} $p\n" "$SITE_URL$p"
+          done
